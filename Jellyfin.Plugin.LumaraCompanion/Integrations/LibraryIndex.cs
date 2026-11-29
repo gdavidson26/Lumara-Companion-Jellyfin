@@ -63,7 +63,10 @@ public sealed class LibraryIndex : IDisposable
         }
 
         var item = _library.GetItemById(id.Value);
-        return item is not null && (user is null || item.IsVisible(user)) ? item : null;
+        // IsVisible checks only parental limits; the standalone check also
+        // needs access to the item's library, so nobody learns a title (or
+        // gets an "in your library" link) from a library they can't open.
+        return item is not null && (user is null || item.IsVisibleStandalone(user)) ? item : null;
     }
 
     /// <summary>Forces a rebuild on the next lookup.</summary>

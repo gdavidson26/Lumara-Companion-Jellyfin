@@ -28,6 +28,7 @@ public sealed class ServerFeaturesTests : IDisposable
     // Built at runtime so secret scanners don't flag test values as real keys.
     private static readonly string MdbKey = string.Concat(Enumerable.Repeat("ab12", 6));
     private static readonly string TmdbV3 = string.Concat(Enumerable.Repeat("cd34", 8));
+    private static readonly string OmdbKey = string.Concat(Enumerable.Repeat("ef56", 2));
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "lumara-server-tests-" + Guid.NewGuid().ToString("N"));
 
@@ -137,18 +138,37 @@ public sealed class ServerFeaturesTests : IDisposable
         var webp = "RIFF\0\0\0\0WEBPVP8 "u8.ToArray();
         var svg = "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"u8.ToArray();
 
-        Assert.False(store.SaveLogo(svg, out var err));
+        Assert.False(store.Save(BrandImage.Logo, svg, out var err));
         Assert.NotEmpty(err);
-        Assert.False(store.SaveLogo(new byte[BrandingService.MaxLogoBytes + 1], out _));
-        Assert.Null(store.Logo());
+        Assert.False(store.Save(BrandImage.Logo, new byte[BrandingService.MaxLogoBytes + 1], out _));
+        Assert.Null(store.Image(BrandImage.Logo));
 
-        Assert.True(store.SaveLogo(png, out _));
-        Assert.Equal("image/png", store.Logo()!.Value.ContentType);
-        Assert.True(store.SaveLogo(webp, out _));
-        Assert.Equal("image/webp", store.Logo()!.Value.ContentType);
+        Assert.True(store.Save(BrandImage.Logo, png, out _));
+        Assert.Equal("image/png", store.Image(BrandImage.Logo)!.Value.ContentType);
+        Assert.True(store.Save(BrandImage.Logo, webp, out _));
+        Assert.Equal("image/webp", store.Image(BrandImage.Logo)!.Value.ContentType);
         Assert.Single(Directory.GetFiles(_dir)); // the old PNG was replaced
-        store.DeleteLogo();
-        Assert.Null(store.Logo());
+        store.Delete(BrandImage.Logo);
+        Assert.Null(store.Image(BrandImage.Logo));
+    }
+
+    [Fact]
+    public void BannerIsStoredApartFromTheLogo()
+    {
+        var store = new BrandingService(_dir);
+        var jpg = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3 };
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1 };
+        Assert.True(store.Save(BrandImage.Logo, png, out _));
+        // A banner can be bigger than a logo, but not unlimited.
+        var big = new byte[BrandingService.MaxLogoBytes + 10];
+        jpg.CopyTo(big, 0);
+        Assert.True(store.Save(BrandImage.Banner, big, out _));
+        Assert.False(store.Save(BrandImage.Banner, new byte[BrandingService.MaxBannerBytes + 1], out var err));
+        Assert.Contains("2048 KB", err, StringComparison.Ordinal);
+        Assert.Equal("image/jpeg", store.Image(BrandImage.Banner)!.Value.ContentType);
+        store.Delete(BrandImage.Banner);
+        Assert.Null(store.Image(BrandImage.Banner));
+        Assert.NotNull(store.Image(BrandImage.Logo));
     }
 
     // ----- Ratings -----
@@ -196,7 +216,7 @@ public sealed class ServerFeaturesTests : IDisposable
     public async Task NothingIsFetchedWithoutKeys()
     {
         var (service, handler) = Ratings(mdb: null, tmdb: null);
-        var r = await service.GetAsync("603", false, "US", CancellationToken.None);
+        var r = await service.GetAsync("603", null, false, "US", CancellationToken.None);
         Assert.False(r.Configured);
         Assert.Empty(handler.Requests);
     }
@@ -211,7 +231,7 @@ public sealed class ServerFeaturesTests : IDisposable
                 ? """{"results":{"US":{"flatrate":[{"provider_name":"Max"}]}}}"""
                 : """{"vote_average":8.2,"vote_count":20000}""";
 
-        var r = await service.GetAsync("603", false, "us", CancellationToken.None);
+        var r = await service.GetAsync("603", null, false, "us", CancellationToken.None);
         Assert.True(r.Configured);
         Assert.Equal(new[] { "imdb", "tmdb" }, r.Ratings.Select(x => x.Source));
         Assert.Equal("Max", r.Providers!.Stream.Single());
@@ -221,7 +241,7 @@ public sealed class ServerFeaturesTests : IDisposable
         Assert.Contains(handler.Requests, u => u.StartsWith("https://tmdb.test/movie/603?api_key=", StringComparison.Ordinal));
         Assert.Empty(handler.AuthHeaders);
 
-        await service.GetAsync("603", false, "US", CancellationToken.None);
+        await service.GetAsync("603", null, false, "US", CancellationToken.None);
         Assert.Equal(3, handler.Requests.Count); // served from the cache
     }
 
@@ -231,7 +251,7 @@ public sealed class ServerFeaturesTests : IDisposable
         var bearer = "eyJ" + string.Concat(Enumerable.Repeat("x9", 10));
         var (service, handler) = Ratings(null, bearer);
         handler.Reply = _ => "{}";
-        await service.GetAsync("1396", true, "US", CancellationToken.None);
+        await service.GetAsync("1396", null, true, "US", CancellationToken.None);
         Assert.All(handler.Requests, u => Assert.StartsWith("https://tmdb.test/tv/1396", u, StringComparison.Ordinal));
         Assert.All(handler.Requests, u => Assert.DoesNotContain("api_key", u, StringComparison.Ordinal));
         Assert.Equal(2, handler.AuthHeaders.Count);
@@ -241,13 +261,59 @@ public sealed class ServerFeaturesTests : IDisposable
     public async Task OddIdsAreIgnored()
     {
         var (service, handler) = Ratings(MdbKey, null);
-        var r = await service.GetAsync("603/../../x", false, "US", CancellationToken.None);
+        var r = await service.GetAsync("603/../../x", "tt1/../x", false, "US", CancellationToken.None);
         Assert.True(r.Configured);
         Assert.Empty(r.Ratings);
         Assert.Empty(handler.Requests);
     }
 
-    private (RatingsService Service, FakeHandler Handler) Ratings(string? mdb, string? tmdb)
+    [Fact]
+    public void OmdbParsing()
+    {
+        var (awards, list) = RatingsService.ParseOmdb("""
+        {"Response":"True","Awards":"Won 6 Oscars. 174 wins & 403 nominations total","imdbRating":"8.0","imdbVotes":"1,012,345",
+         "Ratings":[{"Source":"Internet Movie Database","Value":"8.0/10"},{"Source":"Rotten Tomatoes","Value":"83%"},{"Source":"Metacritic","Value":"74/100"}]}
+        """);
+        Assert.Equal("Won 6 Oscars. 174 wins & 403 nominations total", awards);
+        Assert.Equal(new[] { "imdb", "tomatoes", "metacritic" }, list.Select(r => r.Source));
+        Assert.Equal(1012345, list[0].Votes);
+        Assert.Equal("83%", list[1].Value);
+        Assert.Equal("74", list[2].Value);
+        Assert.Null(RatingsService.ParseOmdb("""{"Response":"True","Awards":"N/A"}""").Awards);
+        Assert.Null(RatingsService.ParseOmdb("""{"Response":"False","Error":"Invalid API key!"}""").Awards);
+        Assert.Null(RatingsService.ParseOmdb("not json").Awards);
+        Assert.True(RatingsService.IsImdbId("tt0111161"));
+        Assert.False(RatingsService.IsImdbId("tt01&x=1"));
+        Assert.False(RatingsService.IsImdbId("0111161"));
+    }
+
+    [Fact]
+    public async Task OmdbAddsAwardsAndFillsMissingScores()
+    {
+        var (service, handler) = Ratings(MdbKey, null, OmdbKey);
+        handler.Reply = uri => uri.Contains("mdblist.test", StringComparison.Ordinal)
+            ? """{"ratings":[{"source":"imdb","value":8.7,"score":87,"votes":2000000}]}"""
+            : """{"Response":"True","Awards":"Won 1 Oscar.","imdbRating":"8.6","Ratings":[{"Source":"Rotten Tomatoes","Value":"90%"}]}""";
+        var r = await service.GetAsync("603", "tt0133093", false, "US", CancellationToken.None);
+        Assert.Equal("Won 1 Oscar.", r.Awards);
+        // MDBList's IMDb score wins; OMDb only adds what was missing.
+        Assert.Equal(new[] { "imdb", "tomatoes" }, r.Ratings.Select(x => x.Source));
+        Assert.Equal("8.7", r.Ratings[0].Value);
+        Assert.Contains(handler.Requests, u => u.StartsWith("https://omdb.test/?i=tt0133093&apikey=", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task OmdbAloneNeedsOnlyAnImdbId()
+    {
+        var (service, handler) = Ratings(null, null, OmdbKey);
+        handler.Reply = _ => """{"Response":"True","Awards":"3 nominations."}""";
+        var r = await service.GetAsync(null, "tt0133093", false, "US", CancellationToken.None);
+        Assert.True(r.Configured);
+        Assert.Equal("3 nominations.", r.Awards);
+        Assert.Single(handler.Requests);
+    }
+
+    private (RatingsService Service, FakeHandler Handler) Ratings(string? mdb, string? tmdb, string? omdb = null)
     {
         var config = new PluginConfiguration();
         var integrations = new IntegrationService(new SecretProtector(Path.Combine(_dir, "keys")), () => config, () => { });
@@ -261,8 +327,13 @@ public sealed class ServerFeaturesTests : IDisposable
             integrations.Set(IntegrationKind.Tmdb, null, tmdb);
         }
 
+        if (omdb is not null)
+        {
+            integrations.Set(IntegrationKind.Omdb, null, omdb);
+        }
+
         var handler = new FakeHandler();
-        return (new RatingsService(integrations, new HttpClient(handler), () => Now, "https://mdblist.test", "https://tmdb.test"), handler);
+        return (new RatingsService(integrations, new HttpClient(handler), () => Now, "https://mdblist.test", "https://tmdb.test", "https://omdb.test"), handler);
     }
 
     private sealed class FakeHandler : HttpMessageHandler

@@ -85,13 +85,15 @@ public class LumaraServerController : ControllerBase
             Version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "0.0.0.0",
             WebMode = c.WebMode.ToString(),
             WebAvailable = _files.IsAvailable,
+            Household = c.HouseholdNowPlaying,
             Maintenance = Maintenance.Evaluate(c.Maintenance, DateTime.UtcNow),
             Branding = new
             {
                 c.Branding.Name,
                 c.Branding.Message,
                 c.Branding.Accent,
-                LogoVersion = _branding.Logo() is null ? 0 : Math.Max(1, c.Branding.LogoVersion),
+                LogoVersion = _branding.Image(BrandImage.Logo) is null ? 0 : Math.Max(1, c.Branding.LogoVersion),
+                BannerVersion = _branding.Image(BrandImage.Banner) is null ? 0 : Math.Max(1, c.Branding.BannerVersion),
             },
         };
     }
@@ -123,7 +125,7 @@ public class LumaraServerController : ControllerBase
     }
 
     /// <summary>
-    /// Replaces the branding text and accent (admins only). The logo has its own endpoint.
+    /// Replaces the branding text and accent (admins only). The logo and banner have their own endpoints.
     /// </summary>
     /// <param name="branding">Name, message and accent.</param>
     /// <returns>204, or 400 with the reason.</returns>
@@ -143,8 +145,9 @@ public class LumaraServerController : ControllerBase
             return StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
 
-        // The logo version belongs to the logo endpoints; keep it.
+        // The image versions belong to the image endpoints; keep them.
         branding.LogoVersion = plugin.Configuration.Branding.LogoVersion;
+        branding.BannerVersion = plugin.Configuration.Branding.BannerVersion;
         plugin.Configuration.Branding = branding;
         plugin.SaveConfiguration();
         return NoContent();
@@ -156,19 +159,7 @@ public class LumaraServerController : ControllerBase
     /// <returns>The image, or 404.</returns>
     [HttpGet("Branding/Logo")]
     [AllowAnonymous]
-    public IActionResult GetLogo()
-    {
-        var logo = _branding.Logo();
-        if (logo is null)
-        {
-            return NotFound();
-        }
-
-        // Apps add ?v=<LogoVersion>, so a new upload gets a new address.
-        Response.Headers.CacheControl = "public, max-age=86400";
-        Response.Headers.XContentTypeOptions = "nosniff";
-        return PhysicalFile(logo.Value.Path, logo.Value.ContentType);
-    }
+    public IActionResult GetLogo() => ServeImage(BrandImage.Logo);
 
     /// <summary>
     /// Uploads a new logo (admins only): the raw PNG, JPEG or WebP bytes, up to 512 KB.
@@ -176,34 +167,7 @@ public class LumaraServerController : ControllerBase
     /// <returns>204, 400 for other files, 413 when too large.</returns>
     [HttpPut("Branding/Logo")]
     [Authorize(Policy = Policies.RequiresElevation)]
-    public async Task<IActionResult> PutLogo()
-    {
-        using var buffer = new MemoryStream();
-        var chunk = new byte[16 * 1024];
-        int read;
-        while ((read = await Request.Body.ReadAsync(chunk).ConfigureAwait(false)) > 0)
-        {
-            buffer.Write(chunk, 0, read);
-            if (buffer.Length > BrandingService.MaxLogoBytes)
-            {
-                return StatusCode(StatusCodes.Status413PayloadTooLarge);
-            }
-        }
-
-        if (!_branding.SaveLogo(buffer.ToArray(), out var error))
-        {
-            return BadRequest(error);
-        }
-
-        var plugin = PluginInstance;
-        if (plugin is not null)
-        {
-            plugin.Configuration.Branding.LogoVersion++;
-            plugin.SaveConfiguration();
-        }
-
-        return NoContent();
-    }
+    public Task<IActionResult> PutLogo() => UploadImage(BrandImage.Logo);
 
     /// <summary>
     /// Removes the logo (admins only).
@@ -213,12 +177,94 @@ public class LumaraServerController : ControllerBase
     [Authorize(Policy = Policies.RequiresElevation)]
     public IActionResult DeleteLogo()
     {
-        _branding.DeleteLogo();
+        _branding.Delete(BrandImage.Logo);
         return NoContent();
     }
 
     /// <summary>
-    /// Scores (MDBList, TMDB) and where to watch (TMDB) for a film or show the
+    /// The sign-in banner (anonymous: shown behind the sign-in screen).
+    /// </summary>
+    /// <returns>The image, or 404.</returns>
+    [HttpGet("Branding/Banner")]
+    [AllowAnonymous]
+    public IActionResult GetBanner() => ServeImage(BrandImage.Banner);
+
+    /// <summary>
+    /// Uploads a new sign-in banner (admins only): the raw PNG, JPEG or WebP bytes, up to 2 MB.
+    /// </summary>
+    /// <returns>204, 400 for other files, 413 when too large.</returns>
+    [HttpPut("Branding/Banner")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public Task<IActionResult> PutBanner() => UploadImage(BrandImage.Banner);
+
+    /// <summary>
+    /// Removes the sign-in banner (admins only).
+    /// </summary>
+    /// <returns>204.</returns>
+    [HttpDelete("Branding/Banner")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public IActionResult DeleteBanner()
+    {
+        _branding.Delete(BrandImage.Banner);
+        return NoContent();
+    }
+
+    private IActionResult ServeImage(BrandImage image)
+    {
+        var file = _branding.Image(image);
+        if (file is null)
+        {
+            return NotFound();
+        }
+
+        // Apps add ?v=<version>, so a new upload gets a new address.
+        Response.Headers.CacheControl = "public, max-age=86400";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return PhysicalFile(file.Value.Path, file.Value.ContentType);
+    }
+
+    // Reads the body in chunks and stops as soon as it's over the limit, so a
+    // huge upload can't fill memory.
+    private async Task<IActionResult> UploadImage(BrandImage image)
+    {
+        var max = BrandingService.MaxBytes(image);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[16 * 1024];
+        int read;
+        while ((read = await Request.Body.ReadAsync(chunk).ConfigureAwait(false)) > 0)
+        {
+            buffer.Write(chunk, 0, read);
+            if (buffer.Length > max)
+            {
+                return StatusCode(StatusCodes.Status413PayloadTooLarge);
+            }
+        }
+
+        if (!_branding.Save(image, buffer.ToArray(), out var error))
+        {
+            return BadRequest(error);
+        }
+
+        var plugin = PluginInstance;
+        if (plugin is not null)
+        {
+            if (image == BrandImage.Banner)
+            {
+                plugin.Configuration.Branding.BannerVersion++;
+            }
+            else
+            {
+                plugin.Configuration.Branding.LogoVersion++;
+            }
+
+            plugin.SaveConfiguration();
+        }
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Scores (MDBList, TMDB, OMDb), awards (OMDb) and where to watch (TMDB) for a film or show the
     /// signed-in user can see. Episodes and seasons use their show.
     /// </summary>
     /// <param name="itemId">Jellyfin item id.</param>
@@ -230,8 +276,7 @@ public class LumaraServerController : ControllerBase
     {
         var userId = User.FindFirst(UserIdClaim)?.Value;
         var user = Guid.TryParse(userId, out var uid) ? _users.GetUserById(uid) : null;
-        var item = _library.GetItemById(itemId);
-        if (user is null || item is null || !item.IsVisible(user))
+        if (Security.ItemAccess.Visible(_library, user, itemId) is not { } item)
         {
             return NotFound();
         }
@@ -249,7 +294,8 @@ public class LumaraServerController : ControllerBase
         }
 
         var tmdb = title.GetProviderId(MediaBrowser.Model.Entities.MetadataProvider.Tmdb);
+        var imdb = title.GetProviderId(MediaBrowser.Model.Entities.MetadataProvider.Imdb);
         var region = _serverConfig.Configuration.MetadataCountryCode ?? "US";
-        return await _ratings.GetAsync(tmdb, title is Series, region, cancellationToken).ConfigureAwait(false);
+        return await _ratings.GetAsync(tmdb, imdb, title is Series, region, cancellationToken).ConfigureAwait(false);
     }
 }

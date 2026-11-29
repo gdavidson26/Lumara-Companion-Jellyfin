@@ -59,6 +59,11 @@ public sealed class WebModeMiddleware
     }
 
     /// <summary>
+    /// Cache policy for entry pages: never stored, never shared.
+    /// </summary>
+    public const string EntryCacheControl = "no-store, private";
+
+    /// <summary>
     /// Handles one request.
     /// </summary>
     /// <param name="context">HTTP context.</param>
@@ -81,6 +86,21 @@ public sealed class WebModeMiddleware
             _files.IsAvailable,
             string.Equals(context.Request.Query["stock"], "1", StringComparison.Ordinal),
             context.Request.Cookies[WebModeDecider.ChoiceCookie]);
+
+        if (config.WebMode != Configuration.WebMode.Off)
+        {
+            // The same address answers with Lumara or the standard app depending
+            // on the choice cookie, so no cache (browser heuristics, a reverse
+            // proxy, a CDN "cache everything" rule) may keep one answer and hand
+            // it out later: that showed people the standard app after a while.
+            // OnStarting also covers the pass-through answers Jellyfin writes.
+            context.Response.OnStarting(() =>
+            {
+                context.Response.Headers.CacheControl = EntryCacheControl;
+                context.Response.Headers.Append("Vary", "Cookie");
+                return Task.CompletedTask;
+            });
+        }
 
         switch (decision)
         {
@@ -110,7 +130,7 @@ public sealed class WebModeMiddleware
         }
 
         context.Response.ContentType = "text/html; charset=utf-8";
-        context.Response.Headers.CacheControl = "no-cache";
+        context.Response.Headers.CacheControl = EntryCacheControl;
         LumaraWebHeaders.Apply(context.Response);
         await context.Response.WriteAsync(html, Encoding.UTF8).ConfigureAwait(false);
     }
@@ -154,7 +174,7 @@ public sealed class WebModeMiddleware
         var bytes = Encoding.UTF8.GetBytes(edited);
         context.Response.Headers.Remove("ETag");
         context.Response.Headers.Remove("Last-Modified");
-        context.Response.Headers.CacheControl = "no-cache";
+        context.Response.Headers.CacheControl = EntryCacheControl;
         context.Response.ContentLength = bytes.Length;
         await original.WriteAsync(bytes).ConfigureAwait(false);
     }

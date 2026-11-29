@@ -24,6 +24,25 @@ public sealed class RequestsTests
 
     // ----- Seerr permissions and statuses -----
 
+    // Identify results: TMDB and TheTVDB addresses become proxy addresses
+    // (TMDB at poster size); anything else, or a non-https address, is refused.
+    [Fact]
+    public void IdentifyImagesAreSignedOnlyForKnownHosts()
+    {
+        var tmdb = Images.Remote("https://image.tmdb.org/t/p/original/abc123.jpg");
+        Assert.NotNull(tmdb);
+        Assert.StartsWith("Lumara/Img/tmdb?p=%2Fw342%2Fabc123.jpg&s=", tmdb);
+        var tvdb = Images.Remote("https://artworks.thetvdb.com/banners/v4/series/81189/posters/6153.jpg");
+        Assert.NotNull(tvdb);
+        Assert.StartsWith("Lumara/Img/tvdb?p=", tvdb);
+        Assert.Null(Images.Remote("https://assets.fanart.tv/fanart/movies/1/poster.jpg"));
+        Assert.Null(Images.Remote("http://image.tmdb.org/t/p/original/abc123.jpg"));
+        Assert.Null(Images.Remote("https://image.tmdb.org:8443/t/p/original/abc123.jpg"));
+        Assert.Null(Images.Remote("https://artworks.thetvdb.com/banners/../secret.jpg"));
+        Assert.Null(Images.Remote("https://image.tmdb.org/3/movie/1"));
+        Assert.Null(Images.Remote(null));
+    }
+
     [Fact]
     public void AdminPassesEveryPermissionCheck()
     {
@@ -75,7 +94,7 @@ public sealed class RequestsTests
         var d = SeerrMapper.Details(
             Parse("""
             {"id":95396,"name":"Severance","firstAirDate":"2022-02-17","episodeRunTime":[55],"genres":[{"name":"Drama"}],
-             "networks":[{"name":"Apple TV+"}],"externalIds":{"tvdbId":371980},
+             "networks":[{"id":2552,"name":"Apple TV+","logoPath":"/4KAy.png"},{"name":"No id"}],"externalIds":{"tvdbId":371980},
              "contentRatings":{"results":[{"iso_3166_1":"GB","rating":"15"},{"iso_3166_1":"US","rating":"TV-MA"}]},
              "seasons":[{"seasonNumber":0,"name":"Specials","episodeCount":2},{"seasonNumber":1,"name":"Season 1","episodeCount":9,"airDate":"2022-02-17"},{"seasonNumber":2,"name":"Season 2","episodeCount":10}],
              "credits":{"cast":[{"name":"Adam Scott","character":"Mark","profilePath":"/a.jpg"}]},
@@ -89,7 +108,10 @@ public sealed class RequestsTests
         Assert.Equal("item", d.Item.ItemId);
         Assert.Equal("TV-MA", d.Certification);
         Assert.Equal(55, d.Runtime);
-        Assert.Equal(["Apple TV+"], d.Companies);
+        Assert.Equal(["Apple TV+", "No id"], d.Companies);
+        var link = Assert.Single(d.CompanyLinks);
+        Assert.Equal(2552, link.Id);
+        Assert.StartsWith("Lumara/Img/tmdb?p=%2Fw300%2F4KAy.png&s=", link.Backdrop, StringComparison.Ordinal);
         Assert.Equal(12, d.MediaId);
         Assert.Equal(1, d.OpenIssues);
         Assert.Equal(0.75, d.Progress);

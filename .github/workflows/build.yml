@@ -1,12 +1,17 @@
 # Builds and tests Lumara Companion (Jellyfin 12 and 10.11) on every push and
-# pull request. Release zips are built elsewhere (they also carry the separate
-# Lumara Web files) and attached to GitHub Releases by the maintainer.
+# pull request, and checks it weekly against every Jellyfin release
+# (tools/JellyfinApiCheck). Release zips are built elsewhere (they also carry the
+# separate Lumara Web files) and attached to GitHub Releases by the maintainer.
 name: Build
 
 on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, so a new Jellyfin release is checked without waiting for a plugin change.
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,6 +37,8 @@ jobs:
         run: dotnet build LumaraCompanion.slnx -c Release
       - name: Test
         run: dotnet test LumaraCompanion.slnx -c Release --no-build
+      - name: Jellyfin API check (every release the builds install on)
+        run: dotnet run --project tools/JellyfinApiCheck -c Release --no-build -- --plugin-bin Jellyfin.Plugin.LumaraCompanion/bin/Release
       - name: Check the plugin repository manifest
         run: |
           python3 - <<'PY'

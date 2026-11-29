@@ -259,7 +259,13 @@ public static class SeerrMapper
                 .ToList()
             : new List<SeasonInfo>();
         var runtime = tv ? root.Arr("episodeRunTime").Select(e => (int?)e.GetInt32()).FirstOrDefault() : root.Int("runtime");
-        var companies = (tv ? root.Arr("networks") : root.Arr("productionCompanies")).Select(c => c.Str("name")).OfType<string>().Take(4).ToList();
+        var companyList = (tv ? root.Arr("networks") : root.Arr("productionCompanies"))
+            .Select(c => new BrowseOption(c.Long("id") ?? 0, c.Str("name") ?? string.Empty, images.Tmdb(c.Str("logoPath"), "w300")))
+            .Where(c => c.Name.Length > 0)
+            .Take(4)
+            .ToList();
+        var companies = companyList.Select(c => c.Name).ToList();
+        var companyLinks = companyList.Where(c => c.Id > 0).ToList();
         var progress = Progress(media.Get("downloadStatus"));
         return new TitleDetails
         {
@@ -270,6 +276,7 @@ public static class SeerrMapper
             Date = tv ? root.Str("firstAirDate") : root.Str("releaseDate"),
             Certification = Certification(root, mediaType),
             Companies = companies,
+            CompanyLinks = companyLinks,
             Seasons = seasons,
             Cast = root.Get("credits").Arr("cast").Take(12)
                 .Select(c => new CastMember(c.Str("name") ?? string.Empty, c.Str("character") ?? string.Empty, images.Tmdb(c.Str("profilePath"), "w185")))

@@ -53,6 +53,9 @@ public enum IntegrationKind
 
     /// <summary>SABnzbd (downloads).</summary>
     Sabnzbd,
+
+    /// <summary>OMDb (awards, and IMDb/Rotten Tomatoes/Metacritic scores without MDBList). Needs only an API key.</summary>
+    Omdb,
 }
 
 /// <summary>
@@ -119,7 +122,7 @@ public sealed class IntegrationService
     /// </summary>
     /// <param name="kind">The integration.</param>
     /// <returns><c>true</c> if a URL is required.</returns>
-    public static bool NeedsUrl(IntegrationKind kind) => kind is not (IntegrationKind.Tmdb or IntegrationKind.MdbList);
+    public static bool NeedsUrl(IntegrationKind kind) => kind is not (IntegrationKind.Tmdb or IntegrationKind.MdbList or IntegrationKind.Omdb);
 
     /// <summary>
     /// Whether an integration signs in with a user name and password instead of an API key.
@@ -293,6 +296,8 @@ public sealed class IntegrationService
             IntegrationKind.QBittorrent => "/api/v2/app/version",
             IntegrationKind.Tmdb => "https://api.themoviedb.org/3/configuration",
             IntegrationKind.MdbList => "https://api.mdblist.com/user",
+            // OMDb has no account call; a known title answers "Response": "False" for a bad key.
+            IntegrationKind.Omdb => "https://www.omdbapi.com/?i=tt0111161",
             _ => string.Empty,
         };
 

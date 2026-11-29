@@ -10,19 +10,32 @@ using Jellyfin.Plugin.LumaraCompanion.Configuration;
 
 namespace Jellyfin.Plugin.LumaraCompanion.Server;
 
+/// <summary>The branding images an admin can upload.</summary>
+public enum BrandImage
+{
+    /// <summary>The logo above the sign-in form.</summary>
+    Logo,
+
+    /// <summary>The wide picture behind the sign-in screen.</summary>
+    Banner,
+}
+
 /// <summary>
-/// Validates branding text and stores the logo file.
+/// Validates branding text and stores the logo and banner files.
 /// </summary>
 /// <remarks>
-/// The logo is served to anyone (the sign-in screen shows it before sign-in),
-/// so only PNG, JPEG and WebP are accepted, recognised by their first bytes
-/// rather than by name or declared type. SVG is refused on purpose: it can
+/// Both images are served to anyone (the sign-in screen shows them before
+/// sign-in), so only PNG, JPEG and WebP are accepted, recognised by their first
+/// bytes rather than by name or declared type. SVG is refused on purpose: it can
 /// carry script, and the file is served from the server's own origin.
 /// </remarks>
 public sealed partial class BrandingService
 {
     /// <summary>Largest logo, in bytes.</summary>
     public const int MaxLogoBytes = 512 * 1024;
+
+    /// <summary>Largest banner, in bytes (a 1920-wide JPEG is usually 300-800 KB).</summary>
+    public const int MaxBannerBytes = 2 * 1024 * 1024;
 
     /// <summary>Longest display name.</summary>
     public const int MaxName = 40;
@@ -37,7 +50,7 @@ public sealed partial class BrandingService
     /// <summary>
     /// Initializes a new instance of the <see cref="BrandingService"/> class.
     /// </summary>
-    /// <param name="directory">Folder for the logo file.</param>
+    /// <param name="directory">Folder for the image files.</param>
     public BrandingService(string directory)
     {
         _dir = directory;
@@ -104,30 +117,37 @@ public sealed partial class BrandingService
         return null;
     }
 
+    /// <summary>The largest accepted file for <paramref name="image"/>, in bytes.</summary>
+    /// <param name="image">Which image.</param>
+    /// <returns>The limit.</returns>
+    public static int MaxBytes(BrandImage image) => image == BrandImage.Banner ? MaxBannerBytes : MaxLogoBytes;
+
     /// <summary>
-    /// Saves a new logo, replacing any old one.
+    /// Saves a new image, replacing any old one of the same kind.
     /// </summary>
+    /// <param name="image">Which image.</param>
     /// <param name="data">File contents.</param>
     /// <param name="error">Plain-English reason when refused.</param>
     /// <returns><c>true</c> if saved.</returns>
-    public bool SaveLogo(byte[] data, out string error)
+    public bool Save(BrandImage image, byte[] data, out string error)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (data.Length == 0 || data.Length > MaxLogoBytes)
+        var what = image == BrandImage.Banner ? "banner" : "logo";
+        if (data.Length == 0 || data.Length > MaxBytes(image))
         {
-            error = "The logo must be an image up to 512 KB.";
+            error = $"The {what} must be an image up to {MaxBytes(image) / 1024} KB.";
             return false;
         }
 
         var ext = Sniff(data);
         if (ext is null)
         {
-            error = "The logo must be a PNG, JPEG or WebP image.";
+            error = $"The {what} must be a PNG, JPEG or WebP image.";
             return false;
         }
 
-        DeleteLogo();
-        var path = Path.Combine(_dir, "logo." + ext);
+        Delete(image);
+        var path = Path.Combine(_dir, BaseName(image) + "." + ext);
         var tmp = path + ".tmp";
         File.WriteAllBytes(tmp, data);
         File.Move(tmp, path, overwrite: true);
@@ -136,14 +156,15 @@ public sealed partial class BrandingService
     }
 
     /// <summary>
-    /// The stored logo, if any.
+    /// The stored image, if any.
     /// </summary>
+    /// <param name="image">Which image.</param>
     /// <returns>Its path and content type, or <c>null</c>.</returns>
-    public (string Path, string ContentType)? Logo()
+    public (string Path, string ContentType)? Image(BrandImage image)
     {
         foreach (var ext in Extensions)
         {
-            var path = Path.Combine(_dir, "logo." + ext);
+            var path = Path.Combine(_dir, BaseName(image) + "." + ext);
             if (File.Exists(path))
             {
                 return (path, ext switch { "png" => "image/png", "jpg" => "image/jpeg", _ => "image/webp" });
@@ -154,19 +175,22 @@ public sealed partial class BrandingService
     }
 
     /// <summary>
-    /// Removes the logo.
+    /// Removes an image.
     /// </summary>
-    public void DeleteLogo()
+    /// <param name="image">Which image.</param>
+    public void Delete(BrandImage image)
     {
         foreach (var ext in Extensions)
         {
-            var path = Path.Combine(_dir, "logo." + ext);
+            var path = Path.Combine(_dir, BaseName(image) + "." + ext);
             if (File.Exists(path))
             {
                 File.Delete(path);
             }
         }
     }
+
+    private static string BaseName(BrandImage image) => image == BrandImage.Banner ? "banner" : "logo";
 
     [GeneratedRegex("^#[0-9A-F]{6}$")]
     private static partial Regex HexColour();

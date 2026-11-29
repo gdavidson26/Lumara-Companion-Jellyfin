@@ -193,6 +193,23 @@ public class LumaraRequestsController : ControllerBase
         return genres is null ? NotFound() : Ok(genres);
     }
 
+    /// <summary>TV networks or film studios to browse, with logos.</summary>
+    /// <param name="kind">"network" or "studio".</param>
+    /// <param name="id">Just this company (optional).</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    /// <returns>The companies.</returns>
+    [HttpGet("Requests/Companies/{kind}")]
+    public async Task<ActionResult<IReadOnlyList<BrowseOption>>> Companies([FromRoute] string kind, [FromQuery] long? id, CancellationToken cancellationToken)
+    {
+        if (Viewer() is not { } user)
+        {
+            return Unauthorized();
+        }
+
+        var list = await _seerr.CompaniesAsync(user, kind, id, cancellationToken).ConfigureAwait(false);
+        return list is null ? NotFound() : Ok(list);
+    }
+
     /// <summary>A title page from Seerr.</summary>
     /// <param name="mediaType">"movie" or "tv".</param>
     /// <param name="tmdbId">TMDB id.</param>
@@ -703,11 +720,8 @@ public class LumaraRequestsController : ControllerBase
         return Guid.TryParse(value, out var id) && id != Guid.Empty ? _users.GetUserById(id) : null;
     }
 
-    private MediaBrowser.Controller.Entities.BaseItem? VisibleItem(User user, Guid itemId)
-    {
-        var item = _library.GetItemById(itemId);
-        return item is not null && item.IsVisible(user) ? item : null;
-    }
+    private MediaBrowser.Controller.Entities.BaseItem? VisibleItem(User user, Guid itemId) =>
+        Security.ItemAccess.Visible(_library, user, itemId);
 }
 
 /// <summary>Body of a comment.</summary>

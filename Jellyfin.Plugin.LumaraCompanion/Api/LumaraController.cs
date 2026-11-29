@@ -212,6 +212,21 @@ public class LumaraController : ControllerBase
     }
 
     /// <summary>
+    /// Applies the server-wide defaults to everyone (admins): every person's
+    /// own value for a setting that has a default is removed, so the default
+    /// is what they get. Settings without a default are left alone.
+    /// </summary>
+    /// <returns>{ users: how many people's settings changed }.</returns>
+    [HttpPost("Defaults/Apply")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public IActionResult ApplyDefaults()
+    {
+        var keys = UserSettingsStore.Keys(Config.DefaultSettingsJson);
+        var users = _settings.RemoveFromAll(keys);
+        return Content("{\"users\":" + users.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}", "application/json");
+    }
+
+    /// <summary>
     /// Web mode settings (admins).
     /// </summary>
     /// <param name="request">New values.</param>

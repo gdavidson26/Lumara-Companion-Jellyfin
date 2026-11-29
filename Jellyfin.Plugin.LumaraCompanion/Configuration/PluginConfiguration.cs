@@ -71,6 +71,18 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool ShowStockButton { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets a value indicating whether everyone (not just admins) can see
+    /// who in the household is watching what. Off by default: it's a privacy
+    /// choice for the admin to make, and each person can still opt out.
+    /// </summary>
+    public bool HouseholdNowPlaying { get; set; }
+
+    /// <summary>
+    /// Gets the Home rows built from MDBList and TMDB lists, in order.
+    /// </summary>
+    public Collection<Integrations.ListRowSetting> ListRows { get; } = [];
+
+    /// <summary>
     /// Gets the encrypted integration settings.
     /// </summary>
     public Collection<StoredIntegration> Integrations { get; } = [];
@@ -163,8 +175,9 @@ public class MaintenanceSettings
 }
 
 /// <summary>
-/// How Lumara apps present this server: a name, a sign-in message, a logo and an
-/// accent colour (one of Lumara's own swatches, so it stays in the design).
+/// How Lumara apps present this server: a name, a sign-in message, a logo, a
+/// sign-in banner and an accent colour (one of Lumara's own swatches, so it stays
+/// in the design).
 /// </summary>
 public class BrandingSettings
 {
@@ -179,4 +192,7 @@ public class BrandingSettings
 
     /// <summary>Gets or sets the logo's version; 0 means no logo. Bumped on every upload so apps refetch it.</summary>
     public int LogoVersion { get; set; }
+
+    /// <summary>Gets or sets the sign-in banner's version; 0 means no banner. Bumped on every upload.</summary>
+    public int BannerVersion { get; set; }
 }

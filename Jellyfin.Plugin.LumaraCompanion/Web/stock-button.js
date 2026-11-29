@@ -20,9 +20,11 @@
 
   function go() {
     if (mode === 'back') {
-      // Forget the "use the standard app" choice for this browser.
-      document.cookie = 'lumara-ui=lumara; path=' + (base || '/') + '; max-age=31536000; samesite=lax';
-      window.location.href = base + '/web/';
+      // Forget the "use the standard app" choice for this browser: delete the
+      // cookie (Replace mode opens Lumara when there is none). replace() keeps
+      // the standard app out of history, so Back doesn't land on it again.
+      document.cookie = 'lumara-ui=; path=' + (base || '/') + '; max-age=0; samesite=lax';
+      window.location.replace(base + '/web/');
     } else {
       window.location.href = base + '/Lumara/Web/';
     }

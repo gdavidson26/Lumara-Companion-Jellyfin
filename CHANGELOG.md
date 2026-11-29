@@ -5,6 +5,35 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.1.0 (2026-11-29)
+
+### Features
+
+- **Identify posters:** Lumara's Identify dialog can show each match's poster. The plugin fetches TMDB and TheTVDB images for it, so devices still only talk to your server.
+- **Updates:** Lumara can ask whether a newer Companion plugin (and with it Lumara Web) is in your server's plugin catalogue, and admins can turn on Jellyfin's automatic updates for the plugin from Lumara. The plugin only asks the catalogue when someone checks.
+- **Apply defaults to everyone:** Admins can apply the default Lumara settings to everyone, which clears people's own choices for just those settings.
+- **Networks and studios:** Lumara can browse Seerr by TV network and film studio, with their logos, and link a title to its network or studio.
+- **OMDb:** Add an OMDb key to show awards on title pages, plus IMDb, Rotten Tomatoes and Metacritic scores when MDBList isn't set up.
+- **Sign-in banner:** Upload a wide picture for the back of the Lumara sign-in screen, next to the logo in Branding.
+- **Household:** A new switch lets everyone see who is watching what in Lumara, not just admins. It shows names and titles, never devices or addresses, skips titles a person isn't allowed to see, and anyone can opt out.
+- **List rows:** Lumara can show Home rows built from public MDBList and TMDB lists. The server fetches each list with its own key every few hours and gives each person the titles they have.
+
+### Improvements
+
+- **Lumara Web sign-in:** On a server reached over plain http, the sign-in screen offers "Keep me signed in on this device", so Lumara Web no longer asks you to sign in again after every reload. Settings > Privacy can forget saved sign-ins.
+- **Lumara Web server tools:** Admins can manage the server from Lumara Web: overview, scheduled tasks, logs, plugins and the catalogue, users, devices, API keys, libraries, playback and transcoding, networking and backups.
+- **Lumara Web settings sync:** Your Lumara settings follow you to every browser and device signed in to this server, and admins can set defaults for everyone.
+- **Lumara Web player:** Volume control, hold for 2x speed, Shift+1 to 9 to jump through a title, frame step, picture-in-picture, and subtitle font, color and position with a live preview.
+- **Lumara Web extras:** Kid profiles with a device PIN, in-app notifications, search by type, a random "Pick something", and a theme that follows your system's light or dark setting.
+
+### Fixes
+
+- **Lumara stays on:** In Replace mode, a browser that switched to the standard app always gets the "Back to Lumara" button, even when the button is turned off for others. Before, it could be stuck on the standard app until its cookies were cleared.
+- **Caching:** The main page is never cached by the browser or a reverse proxy, so nobody is shown the standard app (or Lumara) because someone else's choice was cached.
+- **Back to Lumara:** The button switches back without leaving the standard app in the browser history, so Back doesn't land on it again.
+- **Library access:** Ratings, "in your library" links on Seerr titles and title lookups now also check that the person can open the title's library, not just its parental rating, so nobody learns about titles in a library they don't have.
+- **Reviews:** Reviews can only be read or written for titles the person can see, and only for real titles. Before, anyone signed in could read reviews of titles in libraries they don't have, or store reviews against made-up ids.
+
 ## 1.0.2 (2026-11-12)
 
 ### Features

@@ -238,7 +238,7 @@ public sealed class ServiceClient
             case IntegrationKind.Sabnzbd:
                 target = AppendQuery(target, "apikey", key);
                 break;
-            case IntegrationKind.MdbList:
+            case IntegrationKind.MdbList or IntegrationKind.Omdb:
                 target = AppendQuery(target, "apikey", key);
                 break;
             case IntegrationKind.Tmdb when !key.StartsWith("eyJ", StringComparison.Ordinal):

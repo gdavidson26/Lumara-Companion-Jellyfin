@@ -106,8 +106,16 @@ public static class WebModeDecider
             case WebMode.SideBySide:
                 return showStockButton ? WebDecision.StockWithOpenButton : WebDecision.PassThrough;
             case WebMode.Replace:
-                var wantsStock = stockRequested || string.Equals(choiceCookie, "stock", StringComparison.Ordinal);
-                if (wantsStock)
+                // Someone who switched this browser to the standard app (the
+                // cookie) always gets the button back, whatever ShowStockButton
+                // says: without it the only way back was clearing cookies.
+                // ShowStockButton only governs the bare fallback address.
+                if (string.Equals(choiceCookie, "stock", StringComparison.Ordinal))
+                {
+                    return WebDecision.StockWithBackButton;
+                }
+
+                if (stockRequested)
                 {
                     return showStockButton ? WebDecision.StockWithBackButton : WebDecision.PassThrough;
                 }

@@ -162,6 +162,13 @@ The `net10.0` build is for Jellyfin 12, the `net9.0` build for Jellyfin 10.11. T
 also carry the Lumara Web files in a `lumara-web` folder next to the DLL; the plugin works
 without them (only the web modes need them).
 
+To check both builds against every Jellyfin release they install on (CI does this on every push and
+weekly), see [tools/JellyfinApiCheck](tools/JellyfinApiCheck/README.md):
+
+```bash
+dotnet run --project tools/JellyfinApiCheck -c Release -- --plugin-bin Jellyfin.Plugin.LumaraCompanion/bin/Release
+```
+
 ## Endpoints
 
 All under `/Lumara`. "Admin" means a Jellyfin administrator; "signed in" uses the person's own

@@ -79,11 +79,21 @@ public class WebModeDeciderTests
     // ?stock=1 wins over a "lumara" cookie, so the fallback URL works no matter what.
     [Theory]
     [InlineData(true, null)]
-    [InlineData(false, "stock")]
     [InlineData(true, "lumara")]
     public void TheStandardAppIsAlwaysReachableInReplaceMode(bool stockQuery, string? cookie)
     {
         Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, true, true, stockQuery, cookie));
         Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Replace, false, true, stockQuery, cookie));
+    }
+
+    // A browser switched to the standard app always keeps a way back to
+    // Lumara, even with the button turned off (it used to be stuck there).
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStockChoiceAlwaysOffersTheWayBack(bool showStockButton)
+    {
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, false, "stock"));
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, true, "stock"));
     }
 }

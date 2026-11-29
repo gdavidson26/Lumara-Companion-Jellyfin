@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Developer tool, never shipped: checks that the plugin's builds only use Jellyfin
+    APIs that exist in every Jellyfin release they can be installed on (README.md here).
+    It reads assemblies as metadata and never loads or runs Jellyfin code.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <!-- Console output is plain English for maintainers; no localization. -->
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reads .NET assemblies without loading them (MIT, part of dotnet/runtime). -->
+    <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

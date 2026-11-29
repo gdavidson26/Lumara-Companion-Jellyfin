@@ -29,6 +29,7 @@ public sealed class MaintenanceFilter : IAsyncActionFilter
     [
         "/Lumara/Info",
         "/Lumara/Branding/Logo",
+        "/Lumara/Branding/Banner",
         "/Lumara/Web",
         "/Sessions/Playing",
         "/Sessions/Logout",

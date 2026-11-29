@@ -3,9 +3,12 @@
 // Licensed under the GNU General Public License v3.0 (see LICENSE).
 
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.LumaraCompanion.Integrations;
+using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,6 +41,28 @@ public class LumaraImageController : ControllerBase
     {
         _signer = signer;
         _client = client;
+    }
+
+    /// <summary>
+    /// Signs provider image addresses for the Identify dialog. Jellyfin's
+    /// <c>/Items/RemoteSearch/*</c> results point at TMDB and TheTVDB directly,
+    /// and Lumara apps never load anything from a third-party host; this turns
+    /// each address into one served by <see cref="Get"/>. Admins only (Identify
+    /// is an admin action), at most 50 per call; unknown hosts come back null.
+    /// </summary>
+    /// <param name="request">The addresses, in the order the results came.</param>
+    /// <returns>Signed relative addresses, same order, <c>null</c> where refused.</returns>
+    [HttpPost("Sign")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public ActionResult<SignedImages> Sign([FromBody] SignImagesRequest request)
+    {
+        var urls = request?.Urls ?? new List<string?>();
+        if (urls.Count > 50)
+        {
+            return BadRequest();
+        }
+
+        return new SignedImages { Images = urls.Select(u => _signer.Remote(u)).ToList() };
     }
 
     /// <summary>
@@ -89,4 +114,18 @@ public class LumaraImageController : ControllerBase
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(hit.Bytes, hit.Type);
     }
+}
+
+/// <summary>Body of <c>POST /Lumara/Img/Sign</c>.</summary>
+public sealed class SignImagesRequest
+{
+    /// <summary>Gets or sets the provider image addresses.</summary>
+    public List<string?> Urls { get; set; } = new();
+}
+
+/// <summary>Answer of <c>POST /Lumara/Img/Sign</c>.</summary>
+public sealed class SignedImages
+{
+    /// <summary>Gets or sets the signed addresses, <c>null</c> where refused.</summary>
+    public List<string?> Images { get; set; } = new();
 }

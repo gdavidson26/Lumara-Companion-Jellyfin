@@ -45,6 +45,9 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(sp => new UserDataStore(
             Path.Combine(sp.GetRequiredService<IApplicationPaths>().PluginConfigurationsPath, DataFolder, "lists")));
 
+        // Catalogue status and the plugin's own auto-update flag (Lumara/Updates).
+        serviceCollection.AddSingleton<UpdateService>();
+
         serviceCollection.AddSingleton(sp => new ReviewStore(
             Path.Combine(sp.GetRequiredService<IApplicationPaths>().PluginConfigurationsPath, DataFolder, "reviews")));
 
@@ -77,6 +80,11 @@ public class ServiceRegistrator : IPluginServiceRegistrator
             Path.Combine(sp.GetRequiredService<IApplicationPaths>().PluginConfigurationsPath, DataFolder, "watchlist")));
         serviceCollection.AddSingleton(sp => new UserJsonStore<RequestPrefs>(
             Path.Combine(sp.GetRequiredService<IApplicationPaths>().PluginConfigurationsPath, DataFolder, "request-prefs")));
+        serviceCollection.AddSingleton(sp => new ListRowsService(
+            sp.GetRequiredService<ServiceClient>(),
+            sp.GetRequiredService<LibraryIndex>()));
+        serviceCollection.AddSingleton(sp => new UserJsonStore<Server.HouseholdPrefs>(
+            Path.Combine(sp.GetRequiredService<IApplicationPaths>().PluginConfigurationsPath, DataFolder, "household")));
         serviceCollection.AddSingleton(sp => new Watchlist(
             sp.GetRequiredService<UserJsonStore<WatchlistDoc>>(),
             sp.GetRequiredService<SeerrGateway>(),

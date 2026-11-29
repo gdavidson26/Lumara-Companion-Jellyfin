@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.LumaraCompanion.Security;
 using Jellyfin.Plugin.LumaraCompanion.UserData;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
@@ -33,6 +34,7 @@ public class LumaraUserDataController : ControllerBase
     private readonly UserDataStore _lists;
     private readonly ReviewStore _reviews;
     private readonly IUserManager _users;
+    private readonly ILibraryManager _library;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LumaraUserDataController"/> class.
@@ -40,11 +42,13 @@ public class LumaraUserDataController : ControllerBase
     /// <param name="lists">Per-user lists.</param>
     /// <param name="reviews">Reviews.</param>
     /// <param name="users">Jellyfin's users, for reviewer names.</param>
-    public LumaraUserDataController(UserDataStore lists, ReviewStore reviews, IUserManager users)
+    /// <param name="library">Jellyfin's library, to check the person may see an item.</param>
+    public LumaraUserDataController(UserDataStore lists, ReviewStore reviews, IUserManager users, ILibraryManager library)
     {
         _lists = lists;
         _reviews = reviews;
         _users = users;
+        _library = library;
     }
 
     /// <summary>
@@ -108,10 +112,16 @@ public class LumaraUserDataController : ControllerBase
     /// A title's reviews, newest first.
     /// </summary>
     /// <param name="itemId">Jellyfin item id.</param>
-    /// <returns>The reviews.</returns>
+    /// <returns>The reviews, or 404 when the item is missing or the person can't see it.</returns>
     [HttpGet("Reviews/{itemId}")]
     public ActionResult<IReadOnlyList<Review>> GetReviews([FromRoute] Guid itemId)
     {
+        // Reviews carry names and words about a title: only for people who can see it.
+        if (!CanSee(itemId))
+        {
+            return NotFound();
+        }
+
         return Ok(_reviews.List(itemId));
     }
 
@@ -120,7 +130,7 @@ public class LumaraUserDataController : ControllerBase
     /// </summary>
     /// <param name="itemId">Jellyfin item id.</param>
     /// <param name="request">Rating and text.</param>
-    /// <returns>The saved review, or 400.</returns>
+    /// <returns>The saved review, 400 when it is invalid, or 404 when the item is missing or the person can't see it.</returns>
     [HttpPut("Reviews/{itemId}")]
     public ActionResult<Review> PutReview([FromRoute] Guid itemId, [FromBody] ReviewRequest request)
     {
@@ -128,6 +138,13 @@ public class LumaraUserDataController : ControllerBase
         if (!TryUserId(out var userId))
         {
             return Unauthorized();
+        }
+
+        // Only real items the person can see: otherwise anyone could store reviews
+        // against made-up ids without limit, or against titles they can't open.
+        if (!CanSee(itemId))
+        {
+            return NotFound();
         }
 
         if (!ReviewStore.Validate(request.Rating, request.Text, out _, out var error))
@@ -162,6 +179,10 @@ public class LumaraUserDataController : ControllerBase
         _reviews.Remove(itemId, target);
         return NoContent();
     }
+
+    // Deleting stays allowed for items that are gone, so old reviews can be cleaned up.
+    private bool CanSee(Guid itemId) =>
+        TryUserId(out var userId) && ItemAccess.Visible(_library, _users.GetUserById(userId), itemId) is not null;
 
     private bool TryUserId(out Guid userId)
     {

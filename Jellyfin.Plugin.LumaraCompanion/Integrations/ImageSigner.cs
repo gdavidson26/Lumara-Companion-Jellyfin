@@ -63,6 +63,34 @@ public sealed partial class ImageSigner
     public string? Tmdb(string? tmdbPath, string size) =>
         string.IsNullOrEmpty(tmdbPath) ? null : Url("tmdb", "/" + size + (tmdbPath.StartsWith('/') ? tmdbPath : "/" + tmdbPath));
 
+    /// <summary>
+    /// Signs a full TMDB or TheTVDB image address, as Jellyfin's metadata
+    /// providers return them in Identify search results
+    /// ("https://image.tmdb.org/t/p/original/abc.jpg",
+    /// "https://artworks.thetvdb.com/banners/v4/series/1/posters/x.jpg").
+    /// TMDB images are fetched at <paramref name="tmdbSize"/> instead of full size.
+    /// Any other host (fanart.tv, IMDb...) gives <c>null</c>: the proxy only
+    /// fetches from sources it knows.
+    /// </summary>
+    /// <param name="url">The provider's image address.</param>
+    /// <param name="tmdbSize">TMDB size name.</param>
+    /// <returns>The signed address, or <c>null</c>.</returns>
+    public string? Remote(string? url, string tmdbSize = "w342")
+    {
+        if (!TryHttp(url, out var u) || u.Scheme != Uri.UriSchemeHttps || !u.IsDefaultPort)
+        {
+            return null;
+        }
+
+        if (u.Host == "image.tmdb.org" && u.AbsolutePath.StartsWith("/t/p/", StringComparison.Ordinal))
+        {
+            var file = u.AbsolutePath[(u.AbsolutePath.LastIndexOf('/') + 1)..];
+            return Tmdb("/" + file, tmdbSize);
+        }
+
+        return u.Host == "artworks.thetvdb.com" ? Url("tvdb", u.AbsolutePath) : null;
+    }
+
     /// <summary>Checks a signature in constant time.</summary>
     /// <param name="source">Source name.</param>
     /// <param name="path">Path.</param>

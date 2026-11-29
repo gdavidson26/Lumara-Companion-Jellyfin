@@ -40,6 +40,18 @@
             </div>
 
             <div class="verticalSection">
+                <h3 class="sectionTitle">Household</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="lumaraHousehold">
+                        <span>Let everyone see what others are watching</span>
+                    </label>
+                    <div class="fieldDescription">Lumara shows a "Watching now" row with each person's name and title, never their device or address. Titles someone isn't allowed to see are left out, and anyone can hide their own viewing in Lumara's Settings &gt; Privacy.</div>
+                </div>
+                <button is="emby-button" type="button" id="lumaraSaveHousehold" class="raised button-submit block"><span>Save household setting</span></button>
+            </div>
+
+            <div class="verticalSection">
                 <h3 class="sectionTitle">Maintenance notice</h3>
                 <p class="fieldDescription">Lumara apps show this as a banner, with a countdown before it starts. Times are in this browser's time zone.</p>
                 <div class="checkboxContainer">
@@ -108,6 +120,16 @@
                     <button is="emby-button" type="button" id="lumaraLogoUpload" class="raised emby-button"><span>Upload logo</span></button>
                     <button is="emby-button" type="button" id="lumaraLogoRemove" class="raised emby-button"><span>Remove logo</span></button>
                     <div class="fieldDescription" id="lumaraLogoResult"></div>
+                </div>
+                <div style="margin-top:1.5em;">
+                    <div class="inputLabel">Sign-in banner (PNG, JPEG or WebP, up to 2 MB)</div>
+                    <div class="fieldDescription">A wide picture behind the Lumara sign-in screen. 1920 by 1080 works best; the middle stays visible on phones.</div>
+                    <img id="lumaraBannerPreview" alt="Current banner" style="display:none;max-height:120px;max-width:320px;margin:.5em 0;">
+                    <div id="lumaraBannerNone" class="fieldDescription">No banner yet.</div>
+                    <input type="file" id="lumaraBannerFile" accept="image/png,image/jpeg,image/webp" style="margin:.5em 0;display:block;">
+                    <button is="emby-button" type="button" id="lumaraBannerUpload" class="raised emby-button"><span>Upload banner</span></button>
+                    <button is="emby-button" type="button" id="lumaraBannerRemove" class="raised emby-button"><span>Remove banner</span></button>
+                    <div class="fieldDescription" id="lumaraBannerResult"></div>
                 </div>
             </div>
 
@@ -179,7 +201,7 @@
             var page = document.querySelector('#LumaraCompanionPage');
             var labels = {
                 Seerr: 'Seerr', Radarr: 'Radarr', Sonarr: 'Sonarr', Lidarr: 'Lidarr', Bazarr: 'Bazarr',
-                Prowlarr: 'Prowlarr', Shoko: 'Shoko', Jellystat: 'Jellystat', Tmdb: 'TMDB', MdbList: 'MDBList',
+                Prowlarr: 'Prowlarr', Shoko: 'Shoko', Jellystat: 'Jellystat', Tmdb: 'TMDB', MdbList: 'MDBList', Omdb: 'OMDb',
                 QBittorrent: 'qBittorrent', Sabnzbd: 'SABnzbd'
             };
             // What each one is for, in one line.
@@ -194,6 +216,7 @@
                 Jellystat: 'Most watched titles and most active people on the Server page (admins).',
                 Tmdb: 'Ratings and where to watch on title pages.',
                 MdbList: 'Ratings from IMDb, Rotten Tomatoes, Metacritic and more.',
+                Omdb: 'Awards (Oscars, wins and nominations) on title pages, and IMDb, Rotten Tomatoes and Metacritic scores when MDBList isn’t set up.',
                 QBittorrent: 'Downloads the *arr apps don\u2019t know about, and download speed (admins). Uses its web UI login.',
                 Sabnzbd: 'Downloads the *arr apps don\u2019t know about, and download speed (admins).'
             };
@@ -328,11 +351,12 @@
             }
             function fromLocalInput(v) { return v ? new Date(v).toISOString() : null; }
 
-            function showLogo(version) {
-                var img = page.querySelector('#lumaraLogoPreview');
-                var none = page.querySelector('#lumaraLogoNone');
+            // kind is 'Logo' or 'Banner' (element ids and endpoints follow it).
+            function showImage(kind, version) {
+                var img = page.querySelector('#lumara' + kind + 'Preview');
+                var none = page.querySelector('#lumara' + kind + 'None');
                 if (version > 0) {
-                    img.src = ApiClient.getUrl('Lumara/Branding/Logo') + '?v=' + version;
+                    img.src = ApiClient.getUrl('Lumara/Branding/' + kind) + '?v=' + version;
                     img.style.display = 'block'; none.style.display = 'none';
                 } else {
                     img.removeAttribute('src');
@@ -342,7 +366,8 @@
 
             function loadStatus() {
                 return json('GET', 'Lumara/Info').then(function (info) {
-                    showLogo(info.Branding ? info.Branding.LogoVersion : 0);
+                    showImage('Logo', info.Branding ? info.Branding.LogoVersion : 0);
+                    showImage('Banner', info.Branding ? info.Branding.BannerVersion || 0 : 0);
                     var m = info.Maintenance || {};
                     page.querySelector('#lumaraMaintResult').textContent =
                         m.State === 'Active' ? 'The notice is showing now.' :
@@ -371,6 +396,7 @@
                     mode.value = cfg.WebMode || 'Off';
                     page.querySelector('#lumaraWebHint').textContent = hints[mode.value] || '';
                     page.querySelector('#lumaraStockButton').checked = cfg.ShowStockButton !== false;
+                    page.querySelector('#lumaraHousehold').checked = !!cfg.HouseholdNowPlaying;
                     page.querySelector('#lumaraDefaults').value = cfg.DefaultSettingsJson || '{}';
                     renderIntegrations(r[1]);
                     var m = cfg.Maintenance || {};
@@ -455,6 +481,10 @@
                     ShowStockButton: page.querySelector('#lumaraStockButton').checked
                 }).then(function () { Dashboard.processPluginConfigurationUpdateResult(); });
             });
+            page.querySelector('#lumaraSaveHousehold').addEventListener('click', function () {
+                json('PUT', 'Lumara/Household/Settings', { Enabled: page.querySelector('#lumaraHousehold').checked })
+                    .then(function () { Dashboard.processPluginConfigurationUpdateResult(); });
+            });
             page.querySelector('#lumaraSaveMaint').addEventListener('click', function () {
                 var result = page.querySelector('#lumaraMaintResult');
                 json('PUT', 'Lumara/Maintenance', {
@@ -475,21 +505,27 @@
                 }).then(function () { Dashboard.processPluginConfigurationUpdateResult(); },
                         function () { Dashboard.alert('Couldn’t save the branding.'); });
             });
-            page.querySelector('#lumaraLogoUpload').addEventListener('click', function () {
-                var file = page.querySelector('#lumaraLogoFile').files[0];
-                var result = page.querySelector('#lumaraLogoResult');
-                if (!file) { result.textContent = 'Choose an image first.'; return; }
-                if (file.size > 512 * 1024) { result.textContent = 'That image is over 512 KB.'; return; }
-                result.textContent = 'Uploading…';
-                // The file goes up as-is; the server checks it really is an image.
-                ApiClient.ajax({ type: 'PUT', url: ApiClient.getUrl('Lumara/Branding/Logo'), data: file, contentType: file.type || 'application/octet-stream' })
-                    .then(function () { result.textContent = 'Logo saved.'; page.querySelector('#lumaraLogoFile').value = ''; loadStatus(); },
-                          function () { result.textContent = 'Couldn’t save that file. Use a PNG, JPEG or WebP image up to 512 KB.'; });
-            });
-            page.querySelector('#lumaraLogoRemove').addEventListener('click', function () {
-                if (!window.confirm('Remove the logo?')) return;
-                json('DELETE', 'Lumara/Branding/Logo').then(function () { page.querySelector('#lumaraLogoResult').textContent = 'Logo removed.'; loadStatus(); });
-            });
+            // Upload and remove buttons for one image ('Logo' or 'Banner').
+            function wireImage(kind, name, maxKb) {
+                var limit = maxKb >= 1024 ? (maxKb / 1024) + ' MB' : maxKb + ' KB';
+                page.querySelector('#lumara' + kind + 'Upload').addEventListener('click', function () {
+                    var file = page.querySelector('#lumara' + kind + 'File').files[0];
+                    var result = page.querySelector('#lumara' + kind + 'Result');
+                    if (!file) { result.textContent = 'Choose an image first.'; return; }
+                    if (file.size > maxKb * 1024) { result.textContent = 'That image is over ' + limit + '.'; return; }
+                    result.textContent = 'Uploading…';
+                    // The file goes up as-is; the server checks it really is an image.
+                    ApiClient.ajax({ type: 'PUT', url: ApiClient.getUrl('Lumara/Branding/' + kind), data: file, contentType: file.type || 'application/octet-stream' })
+                        .then(function () { result.textContent = name + ' saved.'; page.querySelector('#lumara' + kind + 'File').value = ''; loadStatus(); },
+                              function () { result.textContent = 'Couldn’t save that file. Use a PNG, JPEG or WebP image up to ' + limit + '.'; });
+                });
+                page.querySelector('#lumara' + kind + 'Remove').addEventListener('click', function () {
+                    if (!window.confirm('Remove the ' + name.toLowerCase() + '?')) return;
+                    json('DELETE', 'Lumara/Branding/' + kind).then(function () { page.querySelector('#lumara' + kind + 'Result').textContent = name + ' removed.'; loadStatus(); });
+                });
+            }
+            wireImage('Logo', 'Logo', 512);
+            wireImage('Banner', 'Banner', 2048);
             page.querySelector('#lumaraSaveDefaults').addEventListener('click', function () {
                 var text = page.querySelector('#lumaraDefaults').value.trim() || '{}';
                 try { JSON.parse(text); } catch (e) { Dashboard.alert('That isn’t valid JSON.'); return; }

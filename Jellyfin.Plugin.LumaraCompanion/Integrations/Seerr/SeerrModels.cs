@@ -146,6 +146,13 @@ public sealed class TitleDetails
     /// <summary>Gets or sets the studios (films) or networks (shows).</summary>
     public IReadOnlyList<string> Companies { get; set; } = [];
 
+    /// <summary>
+    /// Gets or sets the same studios or networks with their TMDB ids and logos, so a
+    /// title page can link to everything else from them. <see cref="BrowseOption.Backdrop"/>
+    /// holds the logo.
+    /// </summary>
+    public IReadOnlyList<BrowseOption> CompanyLinks { get; set; } = [];
+
     /// <summary>Gets or sets the seasons (shows only).</summary>
     public IReadOnlyList<SeasonInfo> Seasons { get; set; } = [];
 

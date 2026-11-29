@@ -290,6 +290,88 @@ public sealed partial class SeerrGateway : IDisposable
     }
 
     /// <summary>
+    /// TV networks shown on Discover, by TMDB network id: the same set Seerr's own
+    /// Discover page offers (seerr src/components/Discover/NetworkSlider), so the rows
+    /// match what people know from Seerr. Names are fallbacks; Seerr's answer wins.
+    /// </summary>
+    public static readonly IReadOnlyList<(long Id, string Name)> Networks =
+    [
+        (213, "Netflix"), (2739, "Disney+"), (1024, "Prime Video"), (2552, "Apple TV+"), (453, "Hulu"),
+        (49, "HBO"), (4353, "Discovery+"), (2, "ABC"), (19, "FOX"), (359, "Cinemax"), (174, "AMC"),
+        (67, "Showtime"), (318, "Starz"), (71, "The CW"), (6, "NBC"), (16, "CBS"), (4330, "Paramount+"),
+        (4, "BBC One"), (56, "Cartoon Network"), (80, "Adult Swim"), (13, "Nickelodeon"), (3353, "Peacock"),
+    ];
+
+    /// <summary>
+    /// Film studios shown on Discover, by TMDB company id (seerr
+    /// src/components/Discover/StudioSlider).
+    /// </summary>
+    public static readonly IReadOnlyList<(long Id, string Name)> Studios =
+    [
+        (2, "Disney"), (127928, "20th Century Studios"), (34, "Sony Pictures"), (174, "Warner Bros. Pictures"),
+        (33, "Universal"), (4, "Paramount"), (3, "Pixar"), (521, "DreamWorks"), (420, "Marvel Studios"),
+        (9993, "DC"), (41077, "A24"),
+    ];
+
+    /// <summary>
+    /// Networks or studios to browse, with their logos. Without <paramref name="id"/>
+    /// it's the Discover set (<see cref="Networks"/> or <see cref="Studios"/>); with
+    /// one it's just that company (a title page links to any of them, and the list
+    /// page needs its name). Answers come from the six-hour details cache.
+    /// </summary>
+    /// <param name="user">The viewer.</param>
+    /// <param name="kind">"network" or "studio".</param>
+    /// <param name="id">One company, or null for the Discover set.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    /// <returns>The companies, or <c>null</c> (no Seerr account, unknown kind).</returns>
+    public async Task<IReadOnlyList<BrowseOption>?> CompaniesAsync(User user, string kind, long? id, CancellationToken cancellationToken)
+    {
+        if (kind is not ("network" or "studio") || id is <= 0)
+        {
+            return null;
+        }
+
+        var seerr = await UserForAsync(user.Id, cancellationToken).ConfigureAwait(false);
+        if (seerr is null)
+        {
+            return null;
+        }
+
+        var known = kind == "network" ? Networks : Studios;
+        IEnumerable<(long Id, string Name)> wanted = id is { } one
+            ? [(one, known.FirstOrDefault(k => k.Id == one).Name ?? string.Empty)]
+            : known;
+        var list = new List<BrowseOption>();
+        foreach (var (companyId, fallback) in wanted)
+        {
+            var body = await CachedDetailsAsync(seerr, kind, companyId, cancellationToken).ConfigureAwait(false);
+            string? name = null;
+            string? logo = null;
+            if (body is not null)
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(body);
+                    name = doc.RootElement.Str("name");
+                    logo = _images.Tmdb(doc.RootElement.Str("logoPath"), "w300");
+                }
+                catch (JsonException)
+                {
+                    // Not JSON: keep the fallback name.
+                }
+            }
+
+            name = string.IsNullOrWhiteSpace(name) ? fallback : name;
+            if (name.Length > 0)
+            {
+                list.Add(new BrowseOption(companyId, name, logo));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>
     /// A film or show's page: details, seasons, what's requested, and what this
     /// person can request.
     /// </summary>
@@ -867,11 +949,12 @@ public sealed partial class SeerrGateway : IDisposable
     }
 
     /// <summary>
-    /// Raw details JSON for a title, from a six-hour cache (titles in request and
-    /// issue lists; Seerr's lists only carry ids). Not for status: that's always fetched.
+    /// Raw details JSON for a title (or a network or studio), from a six-hour cache
+    /// (titles in request and issue lists; Seerr's lists only carry ids). Not for
+    /// status: that's always fetched.
     /// </summary>
     /// <param name="seerr">Account to ask as.</param>
-    /// <param name="mediaType">"movie" or "tv".</param>
+    /// <param name="mediaType">"movie", "tv", "network" or "studio" (Seerr's route name).</param>
     /// <param name="tmdbId">TMDB id.</param>
     /// <param name="cancellationToken">Cancellation.</param>
     /// <returns>The JSON text, or <c>null</c>.</returns>

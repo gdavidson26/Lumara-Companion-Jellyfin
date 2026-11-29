@@ -79,4 +79,35 @@ public sealed class UserSettingsStoreTests : IDisposable
         Assert.Throws<ArgumentException>(() => store.Write(Guid.NewGuid(), "[1,2]"));
         Assert.Empty(Directory.GetFiles(_dir));
     }
+
+    [Fact]
+    public void ApplyingDefaultsRemovesOnlyThoseKeys()
+    {
+        var store = new UserSettingsStore(_dir);
+        var alice = Guid.NewGuid();
+        var bob = Guid.NewGuid();
+        var carol = Guid.NewGuid();
+        store.Write(alice, "{\"appearance.theme\":\"oled\",\"navigation.wrap_rows\":true}");
+        store.Write(bob, "{\"navigation.wrap_rows\":false}");
+        store.Write(carol, "{\"home.hero\":\"off\"}");
+
+        var keys = UserSettingsStore.Keys("{\"appearance.theme\":\"light\",\"home.hero_count\":3}");
+        Assert.Equal(new[] { "appearance.theme", "home.hero_count" }, keys);
+        Assert.Equal(1, store.RemoveFromAll(keys));
+
+        Assert.Equal("{\"navigation.wrap_rows\":true}", store.Read(alice));
+        Assert.Equal("{\"navigation.wrap_rows\":false}", store.Read(bob));
+        Assert.Equal("{\"home.hero\":\"off\"}", store.Read(carol));
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    public void NoDefaultsChangeNobody(string defaults)
+    {
+        var store = new UserSettingsStore(_dir);
+        store.Write(Guid.NewGuid(), "{\"appearance.theme\":\"oled\"}");
+        Assert.Equal(0, store.RemoveFromAll(UserSettingsStore.Keys(defaults)));
+    }
 }
