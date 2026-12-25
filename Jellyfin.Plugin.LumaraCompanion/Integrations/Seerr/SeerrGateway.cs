@@ -229,15 +229,8 @@ public sealed partial class SeerrGateway : IDisposable
                 return new DiscoverPage(1, 1, []);
             }
 
-            var extra = slider switch
-            {
-                "movie-genre" or "tv-genre" => $"&genre={id}",
-                "tv-network" => $"&network={id}",
-                "movie-studio" => $"&studio={id}",
-                _ => string.Empty,
-            };
             forcedType = tv ? "tv" : "movie";
-            path = $"/api/v1/discover/{(tv ? "tv" : "movies")}?page={page}&certificationCountry=US&certificationLte={Uri.EscapeDataString(cert)}{extra}";
+            path = LimitedDiscoverPath(slider, id, page, cert, DateOnly.FromDateTime(DateTime.UtcNow));
         }
         else
         {
@@ -262,6 +255,35 @@ public sealed partial class SeerrGateway : IDisposable
 
         using var doc = (await AsUserAsync(seerr, HttpMethod.Get, path, null, cancellationToken).ConfigureAwait(false)).Json();
         return doc is null ? new DiscoverPage(1, 1, []) : SeerrMapper.Page(doc.RootElement, _images, ItemLookup(user), forcedType, (r, _) => !r.Bool("adult"));
+    }
+
+    /// <summary>
+    /// The Seerr address of a row for someone with a parental limit. Only Seerr's general
+    /// discover lists take a certification, so "trending" and "upcoming" become date windows
+    /// on those; without them every film row asked for the same popular films.
+    /// </summary>
+    /// <param name="slider">The row (see <see cref="DiscoverAsync"/>).</param>
+    /// <param name="id">Genre, network or studio id where the row has one.</param>
+    /// <param name="page">Page (1-based).</param>
+    /// <param name="certification">The highest US certification allowed.</param>
+    /// <param name="today">Today's date.</param>
+    /// <returns>The path and query.</returns>
+    public static string LimitedDiscoverPath(string slider, long? id, int page, string certification, DateOnly today)
+    {
+        var tv = slider.StartsWith("tv", StringComparison.Ordinal);
+        var date = tv ? "firstAirDate" : "primaryReleaseDate";
+        static string Day(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var extra = slider switch
+        {
+            // What's popular among the releases of the last three months.
+            "trending" => $"&{date}Gte={Day(today.AddDays(-90))}&{date}Lte={Day(today)}",
+            "movies-upcoming" or "tv-upcoming" => $"&{date}Gte={Day(today.AddDays(1))}",
+            "movie-genre" or "tv-genre" => $"&genre={id}",
+            "tv-network" => $"&network={id}",
+            "movie-studio" => $"&studio={id}",
+            _ => string.Empty,
+        };
+        return $"/api/v1/discover/{(tv ? "tv" : "movies")}?page={page}&certificationCountry=US&certificationLte={Uri.EscapeDataString(certification)}{extra}";
     }
 
     /// <summary>Genres to browse, each with a backdrop.</summary>

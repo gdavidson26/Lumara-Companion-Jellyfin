@@ -27,6 +27,22 @@ public sealed class RequestsTests
     // Identify results: TMDB and TheTVDB addresses become proxy addresses
     // (TMDB at poster size); anything else, or a non-https address, is refused.
     [Fact]
+    public void RowsDifferForPeopleWithAParentalLimit()
+    {
+        static string Row(string slider, long? id = null) => SeerrGateway.LimitedDiscoverPath(slider, id, 1, "PG-13", new DateOnly(2026, 12, 25));
+        Assert.Equal("/api/v1/discover/movies?page=1&certificationCountry=US&certificationLte=PG-13", Row("movies"));
+        Assert.EndsWith("&primaryReleaseDateGte=2026-09-26&primaryReleaseDateLte=2026-12-25", Row("trending"), StringComparison.Ordinal);
+        Assert.EndsWith("&primaryReleaseDateGte=2026-12-26", Row("movies-upcoming"), StringComparison.Ordinal);
+        Assert.EndsWith("&firstAirDateGte=2026-12-26", Row("tv-upcoming"), StringComparison.Ordinal);
+        Assert.StartsWith("/api/v1/discover/tv?", Row("tv-network", 213), StringComparison.Ordinal);
+        Assert.EndsWith("&network=213", Row("tv-network", 213), StringComparison.Ordinal);
+        // Every row keeps the limit.
+        Assert.All(
+            new[] { "trending", "movies", "tv", "movies-upcoming", "tv-upcoming", "movie-genre", "tv-genre", "tv-network", "movie-studio" },
+            s => Assert.Contains("certificationLte=PG-13", Row(s, 1), StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void IdentifyImagesAreSignedOnlyForKnownHosts()
     {
         var tmdb = Images.Remote("https://image.tmdb.org/t/p/original/abc123.jpg");

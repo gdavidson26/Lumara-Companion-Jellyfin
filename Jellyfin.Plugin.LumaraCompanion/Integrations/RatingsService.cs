@@ -358,6 +358,8 @@ public sealed class RatingsService
         var inv = CultureInfo.InvariantCulture;
         return source switch
         {
+            // MDBList gives TMDB's score out of 100 ("64"), unlike TMDB itself.
+            "tmdb" when value is > 10 => (value.Value / 10).ToString("0.0", inv),
             // Out of 10 (IMDb, TMDB, MAL) or 5 (Letterboxd), one decimal.
             "imdb" or "tmdb" or "myanimelist" or "letterboxd" when value is > 0 => value.Value.ToString("0.0", inv),
             // Percentages.

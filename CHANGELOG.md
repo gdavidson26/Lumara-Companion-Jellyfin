@@ -5,6 +5,20 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.2.0 (2026-12-25)
+
+### Features
+
+- **Lumara Web 1.0:** The plugin now carries Lumara Web 1.0.
+- **Lumara Web when things go wrong:** If the server stops answering, Lumara Web says so, keeps what's on screen and carries on by itself when the server is back; if your sign-in ends, it asks you to sign in again and returns you to the same screen; a video that won't play explains why and can switch to a converted stream.
+- **Lumara Web dates:** Dates, times and decimals follow your device's language and region.
+
+### Fixes
+
+- **Lumara Web playback:** Subtitles go away as soon as you turn them off, HDR and Dolby Vision films keep their original picture when only the sound needs converting, and the arrow keys no longer skip rows.
+- **Ratings:** TMDB scores from MDBList show out of 10 (6.4), not out of 100 (64.0).
+- **Discover with a parental limit:** Trending, popular and upcoming rows now each have their own titles. They all showed the same list for people with a rating limit.
+
 ## 1.1.0 (2026-11-29)
 
 ### Features

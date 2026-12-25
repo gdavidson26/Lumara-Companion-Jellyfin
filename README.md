@@ -210,6 +210,7 @@ plugins link Jellyfin's GPL-3.0 libraries.
 **Lumara Web**, which the release zips include in a separate `lumara-web` folder, is a separate
 program under the Mozilla Public License 2.0 (`lumara-web/LICENSE.txt`), with the licenses of the
 libraries it bundles in `lumara-web/THIRD_PARTY_NOTICES/`. It is not compiled into the plugin; the
-plugin serves its files over HTTP. Its source is in the main Lumara repository.
+plugin serves its files over HTTP. Its source is at
+[gdavidson26/Lumara-Web](https://github.com/gdavidson26/Lumara-Web).
 
 Lumara is not affiliated with Jellyfin, Seerr or the *arr projects.

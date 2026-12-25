@@ -196,6 +196,14 @@ public sealed class ServerFeaturesTests : IDisposable
         Assert.Empty(RatingsService.ParseMdbList("{}"));
     }
 
+    [Theory]
+    [InlineData(64, "6.4")] // MDBList's scale
+    [InlineData(100, "10.0")]
+    [InlineData(6.4, "6.4")] // TMDB's own
+    [InlineData(0, null)]
+    public void TmdbScoresAreOutOfTen(double value, string? shown) =>
+        Assert.Equal(shown, RatingsService.Format("tmdb", value, value));
+
     [Fact]
     public void TmdbParsing()
     {

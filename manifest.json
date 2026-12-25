@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "Release notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.2.0",
+        "checksum": "e6c4abf82e72d131e8ca8019a238f921",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.2.0/lumara-companion_1.2.0.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-25T20:47:02Z",
+        "version": "1.2.0.12"
+      },
+      {
+        "changelog": "Release notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.2.0",
+        "checksum": "606a95879ee3768f7cc159ff26f077b8",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.2.0/lumara-companion_1.2.0.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-25T20:47:04Z",
+        "version": "1.2.0.11"
+      },
+      {
         "changelog": "Release notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.1.0",
         "checksum": "468483e1efe47a342326d8cd227b328f",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.1.0/lumara-companion_1.1.0.12.zip",
