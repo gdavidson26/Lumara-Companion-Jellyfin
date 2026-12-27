@@ -5,6 +5,12 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.2.1 (2026-12-27)
+
+### Fixes
+
+- **Lumara Web playback:** The plugin now carries Lumara Web 1.0.1. Leaving a film or episode whose sound or picture was being converted no longer puts your saved place back to where you started watching.
+
 ## 1.2.0 (2026-12-25)
 
 ### Features
