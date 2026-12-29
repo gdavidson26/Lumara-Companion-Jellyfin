@@ -45,6 +45,22 @@ public class UpdateRulesTests
     }
 
     [Fact]
+    public void NotesArePassedOnAndKeptShort()
+    {
+        var s = UpdateRules.Status(new Version(1, 0), new Version(1, 1), false, null, " ### Fixes\n- **A:** one.\n");
+        Assert.Equal("### Fixes\n- **A:** one.", s.Notes);
+        Assert.Null(UpdateRules.Notes(null));
+        Assert.Null(UpdateRules.Notes("  "));
+        // Cut between lines, never inside one; a single endless line is dropped.
+        var line = "- " + new string('x', 98);
+        var many = string.Join('\n', System.Linq.Enumerable.Repeat(line, 500));
+        var cut = UpdateRules.Notes(many)!;
+        Assert.InRange(cut.Length, UpdateRules.MaxNotes - 101, UpdateRules.MaxNotes);
+        Assert.EndsWith(line, cut, StringComparison.Ordinal);
+        Assert.Null(UpdateRules.Notes(new string('x', UpdateRules.MaxNotes + 1)));
+    }
+
+    [Fact]
     public void OnlyAdminsCanChangeAutoUpdate()
     {
         var type = typeof(LumaraUpdatesController);

@@ -5,6 +5,21 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.3.0 (2026-12-29)
+
+### Features
+
+- **Branding:** The accent color you pick for your server can now be any of Lumara's 15 colors, including pink, rose, red, teal and lime.
+
+### Improvements
+
+- **Lumara Web 1.1:** The app your server hosts gets favorite languages, two subtitle languages at once, a sleep timer, a new navigation bar and smoother artwork. The full list is in Lumara under Settings > About.
+- **Updates:** Lumara can show what a new version changes before it's installed, and the plugin catalogue lists the changes instead of only a link.
+
+### Fixes
+
+- **Discover:** Studio logos that are one filled shape, such as Warner Bros., show their letters instead of a blank shield.
+
 ## 1.2.1 (2026-12-27)
 
 ### Fixes

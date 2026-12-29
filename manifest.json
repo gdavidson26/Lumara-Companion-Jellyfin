@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Features\n\n- **Branding:** The accent color you pick for your server can now be any of Lumara's 15 colors, including pink, rose, red, teal and lime.\n\n### Improvements\n\n- **Lumara Web 1.1:** The app your server hosts gets favorite languages, two subtitle languages at once, a sleep timer, a new navigation bar and smoother artwork. The full list is in Lumara under Settings > About.\n- **Updates:** Lumara can show what a new version changes before it's installed, and the plugin catalogue lists the changes instead of only a link.\n\n### Fixes\n\n- **Discover:** Studio logos that are one filled shape, such as Warner Bros., show their letters instead of a blank shield.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.3.0",
+        "checksum": "26dd6ec2274c8f689911c287b0ed15ed",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.3.0/lumara-companion_1.3.0.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-29T03:57:01Z",
+        "version": "1.3.0.12"
+      },
+      {
+        "changelog": "### Features\n\n- **Branding:** The accent color you pick for your server can now be any of Lumara's 15 colors, including pink, rose, red, teal and lime.\n\n### Improvements\n\n- **Lumara Web 1.1:** The app your server hosts gets favorite languages, two subtitle languages at once, a sleep timer, a new navigation bar and smoother artwork. The full list is in Lumara under Settings > About.\n- **Updates:** Lumara can show what a new version changes before it's installed, and the plugin catalogue lists the changes instead of only a link.\n\n### Fixes\n\n- **Discover:** Studio logos that are one filled shape, such as Warner Bros., show their letters instead of a blank shield.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.3.0",
+        "checksum": "e8204d66dc88296c56f0bf5bfde5ad72",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.3.0/lumara-companion_1.3.0.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-29T03:57:04Z",
+        "version": "1.3.0.11"
+      },
+      {
         "changelog": "Release notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.2.1",
         "checksum": "4750af154dc807cd8423c865fa7a82ad",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.2.1/lumara-companion_1.2.1.12.zip",

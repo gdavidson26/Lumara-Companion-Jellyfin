@@ -260,7 +260,7 @@ public static class SeerrMapper
             : new List<SeasonInfo>();
         var runtime = tv ? root.Arr("episodeRunTime").Select(e => (int?)e.GetInt32()).FirstOrDefault() : root.Int("runtime");
         var companyList = (tv ? root.Arr("networks") : root.Arr("productionCompanies"))
-            .Select(c => new BrowseOption(c.Long("id") ?? 0, c.Str("name") ?? string.Empty, images.Tmdb(c.Str("logoPath"), "w300")))
+            .Select(c => new BrowseOption(c.Long("id") ?? 0, c.Str("name") ?? string.Empty, images.TmdbLogo(c.Str("logoPath"))))
             .Where(c => c.Name.Length > 0)
             .Take(4)
             .ToList();

@@ -55,6 +55,21 @@ public sealed partial class ImageSigner
     }
 
     /// <summary>
+    /// The size a network's or studio's logo is asked for. TMDB redraws it in two light
+    /// shades, so a logo that is one filled shape (the Warner Bros. shield) keeps its
+    /// letters when the app draws every logo in one tone. Same filter as Seerr's own
+    /// sliders (seerr src/components/Discover/StudioSlider).
+    /// </summary>
+    public const string LogoSize = "w300_filter(duotone,ffffff,bababa)";
+
+    /// <summary>
+    /// A company's logo in two light shades (<see cref="LogoSize"/>).
+    /// </summary>
+    /// <param name="tmdbPath">TMDB file path ("/abc.png").</param>
+    /// <returns>The signed address, or <c>null</c>.</returns>
+    public string? TmdbLogo(string? tmdbPath) => Tmdb(tmdbPath, LogoSize);
+
+    /// <summary>
     /// A TMDB image at a given width bucket.
     /// </summary>
     /// <param name="tmdbPath">TMDB file path ("/abc.jpg").</param>
@@ -171,7 +186,8 @@ public sealed partial class ImageSigner
         return at >= 0 ? path[at..] : null;
     }
 
-    [GeneratedRegex(@"^/(w\d{2,4}|h\d{2,4}|original)/[A-Za-z0-9_\-]+\.(jpg|jpeg|png|svg|webp)$")]
+    // The one filter allowed is LogoSize; anything else in brackets is refused.
+    [GeneratedRegex(@"^/(w\d{2,4}|h\d{2,4}|original|w300_filter\(duotone,ffffff,bababa\))/[A-Za-z0-9_\-]+\.(jpg|jpeg|png|svg|webp)$")]
     private static partial Regex TmdbPath();
 
     /// <summary>

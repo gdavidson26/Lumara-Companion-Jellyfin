@@ -375,7 +375,7 @@ public sealed partial class SeerrGateway : IDisposable
                 {
                     using var doc = JsonDocument.Parse(body);
                     name = doc.RootElement.Str("name");
-                    logo = _images.Tmdb(doc.RootElement.Str("logoPath"), "w300");
+                    logo = _images.TmdbLogo(doc.RootElement.Str("logoPath"));
                 }
                 catch (JsonException)
                 {

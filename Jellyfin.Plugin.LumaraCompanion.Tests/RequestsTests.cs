@@ -127,7 +127,10 @@ public sealed class RequestsTests
         Assert.Equal(["Apple TV+", "No id"], d.Companies);
         var link = Assert.Single(d.CompanyLinks);
         Assert.Equal(2552, link.Id);
-        Assert.StartsWith("Lumara/Img/tmdb?p=%2Fw300%2F4KAy.png&s=", link.Backdrop, StringComparison.Ordinal);
+        // Logos come in two light shades, so one that is a filled shape keeps its letters.
+        Assert.StartsWith("Lumara/Img/tmdb?p=%2Fw300_filter%28duotone%2Cffffff%2Cbababa%29%2F4KAy.png&s=", link.Backdrop, StringComparison.Ordinal);
+        Assert.True(ImageSigner.IsAllowed("tmdb", "/" + ImageSigner.LogoSize + "/4KAy.png"));
+        Assert.False(ImageSigner.IsAllowed("tmdb", "/w300_filter(blur)/4KAy.png"));
         Assert.Equal(12, d.MediaId);
         Assert.Equal(1, d.OpenIssues);
         Assert.Equal(0.75, d.Progress);

@@ -23,12 +23,15 @@ namespace Jellyfin.Plugin.LumaraCompanion.Server;
 /// <param name="AutoUpdate">Jellyfin's "Update Plugins" task installs new versions of
 /// this plugin by itself.</param>
 /// <param name="CheckedUtc">When the catalogue was last read, ISO 8601 UTC.</param>
+/// <param name="Notes">What the newest version changes, as the catalogue says it
+/// (Markdown; Lumara reads it as plain text).</param>
 public sealed record UpdateStatus(
     string Installed,
     string? Latest,
     bool UpdateAvailable,
     bool AutoUpdate,
-    string? CheckedUtc);
+    string? CheckedUtc,
+    string? Notes);
 
 /// <summary>
 /// The rules behind <see cref="UpdateService"/>, kept free of Jellyfin services so
@@ -41,6 +44,31 @@ public static class UpdateRules
     /// viewers pressing "Check for updates" from hammering it.</summary>
     public static readonly TimeSpan CacheFor = TimeSpan.FromHours(1);
 
+    /// <summary>The longest notes passed on, in characters. The catalogue is
+    /// written by whoever runs the repository, and every signed-in user can ask.</summary>
+    public const int MaxNotes = 20000;
+
+    /// <summary>The notes as they're passed on: <c>null</c> when empty, cut at the
+    /// end of a line when they're too long.</summary>
+    /// <param name="changelog">The catalogue's text.</param>
+    /// <returns>The notes.</returns>
+    public static string? Notes(string? changelog)
+    {
+        var text = changelog?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
+        if (text.Length <= MaxNotes)
+        {
+            return text;
+        }
+
+        var end = text.LastIndexOf('\n', MaxNotes);
+        return end > 0 ? text[..end] : null;
+    }
+
     /// <summary>The newest of <paramref name="compatible"/>, or <c>null</c>.</summary>
     /// <param name="compatible">Versions the server reports it can run.</param>
     /// <returns>The newest one.</returns>
@@ -52,14 +80,16 @@ public static class UpdateRules
     /// <param name="newest">Newest compatible catalogue version (<c>null</c> = unknown).</param>
     /// <param name="autoUpdate">The plugin's auto-update flag.</param>
     /// <param name="checkedAt">When the catalogue was read (<c>null</c> = never).</param>
+    /// <param name="changelog">The newest version's text in the catalogue.</param>
     /// <returns>The status.</returns>
-    public static UpdateStatus Status(Version installed, Version? newest, bool autoUpdate, DateTime? checkedAt) =>
+    public static UpdateStatus Status(Version installed, Version? newest, bool autoUpdate, DateTime? checkedAt, string? changelog = null) =>
         new(
             installed.ToString(),
             newest?.ToString(),
             newest is not null && newest > installed,
             autoUpdate,
-            checkedAt?.ToUniversalTime().ToString("o", System.Globalization.CultureInfo.InvariantCulture));
+            checkedAt?.ToUniversalTime().ToString("o", System.Globalization.CultureInfo.InvariantCulture),
+            Notes(changelog));
 }
 
 /// <summary>
@@ -88,6 +118,7 @@ public sealed class UpdateService : IDisposable
     private readonly IPluginManager _plugins;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Version? _newest;
+    private string? _changelog;
     private DateTime? _checkedAt;
 
     /// <summary>
@@ -119,8 +150,9 @@ public sealed class UpdateService : IDisposable
                 try
                 {
                     var packages = await _installation.GetAvailablePackages(cancellationToken).ConfigureAwait(false);
-                    _newest = UpdateRules.Newest(
-                        _installation.GetCompatibleVersions(packages, id: Plugin.PluginId).Select(i => i.Version));
+                    var compatible = _installation.GetCompatibleVersions(packages, id: Plugin.PluginId).ToList();
+                    _newest = UpdateRules.Newest(compatible.Select(i => i.Version));
+                    _changelog = compatible.FirstOrDefault(i => i.Version == _newest)?.Changelog;
                     _checkedAt = now;
                 }
                 catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException)
@@ -129,7 +161,7 @@ public sealed class UpdateService : IDisposable
                 }
             }
 
-            return UpdateRules.Status(Installed, _newest, Self?.Manifest.AutoUpdate ?? false, _checkedAt);
+            return UpdateRules.Status(Installed, _newest, Self?.Manifest.AutoUpdate ?? false, _checkedAt, _changelog);
         }
         finally
         {
