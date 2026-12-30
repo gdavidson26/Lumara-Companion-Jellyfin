@@ -85,6 +85,7 @@ public sealed class WebModeMiddleware
             config.ShowStockButton,
             _files.IsAvailable,
             string.Equals(context.Request.Query["stock"], "1", StringComparison.Ordinal),
+            string.Equals(context.Request.Query["qc"], "1", StringComparison.Ordinal),
             context.Request.Cookies[WebModeDecider.ChoiceCookie]);
 
         if (config.WebMode != Configuration.WebMode.Off)

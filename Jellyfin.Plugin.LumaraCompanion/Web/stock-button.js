@@ -16,6 +16,16 @@
   var mode = script.getAttribute('data-lumara-mode') || 'open';
   var base = script.getAttribute('data-lumara-base') || '';
   var label = mode === 'back' ? 'Back to Lumara' : 'Open Lumara';
+
+  // A Quick Connect QR code from a Lumara app that doesn't add qc=1 asks for
+  // the standard app by name. Where Lumara replaces it, and nobody switched this
+  // browser back, Lumara's own Quick Connect page is the one people expect.
+  var scanned = /^#\/quickconnect\?code=\d{1,12}$/.exec(window.location.hash);
+  if (mode === 'back' && scanned && !/(^|;\s*)lumara-ui=stock(;|$)/.test(document.cookie)) {
+    window.location.replace(base + '/web/' + scanned[0]);
+    return;
+  }
+
   var DOT = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F2B66D;box-shadow:0 0 8px rgba(242,182,109,.8)"></span>';
 
   function go() {

@@ -92,9 +92,12 @@ public static class WebModeDecider
     /// <param name="showStockButton">Whether the standard app gets a Lumara button.</param>
     /// <param name="lumaraAvailable">Whether the Lumara Web files are installed.</param>
     /// <param name="stockRequested">The URL contains <c>stock=1</c>.</param>
+    /// <param name="quickConnect">The URL contains <c>qc=1</c>: the QR code on a device that's signing in with
+    /// Quick Connect. Lumara Web has its own page for that, so it opens in Replace mode unless this
+    /// browser was switched to the standard app.</param>
     /// <param name="choiceCookie">Value of the <see cref="ChoiceCookie"/> cookie, if any.</param>
     /// <returns>The decision.</returns>
-    public static WebDecision Decide(WebMode mode, bool showStockButton, bool lumaraAvailable, bool stockRequested, string? choiceCookie)
+    public static WebDecision Decide(WebMode mode, bool showStockButton, bool lumaraAvailable, bool stockRequested, bool quickConnect, string? choiceCookie)
     {
         if (!lumaraAvailable)
         {
@@ -115,7 +118,7 @@ public static class WebModeDecider
                     return WebDecision.StockWithBackButton;
                 }
 
-                if (stockRequested)
+                if (stockRequested && !quickConnect)
                 {
                     return showStockButton ? WebDecision.StockWithBackButton : WebDecision.PassThrough;
                 }

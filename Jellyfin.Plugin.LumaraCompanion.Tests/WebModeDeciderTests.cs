@@ -53,27 +53,27 @@ public class WebModeDeciderTests
     [InlineData(WebMode.Replace)]
     public void MissingBundleAlwaysFallsBackToTheStandardApp(WebMode mode)
     {
-        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(mode, true, false, false, null));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(mode, true, false, false, false, null));
     }
 
     [Fact]
     public void OffNeverTouchesTheStandardApp()
     {
-        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Off, true, true, false, "lumara"));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Off, true, true, false, false, "lumara"));
     }
 
     [Fact]
     public void SideBySideAddsTheOpenButtonOnlyWhenEnabled()
     {
-        Assert.Equal(WebDecision.StockWithOpenButton, WebModeDecider.Decide(WebMode.SideBySide, true, true, false, null));
-        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.SideBySide, false, true, false, null));
+        Assert.Equal(WebDecision.StockWithOpenButton, WebModeDecider.Decide(WebMode.SideBySide, true, true, false, false, null));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.SideBySide, false, true, false, false, null));
     }
 
     [Fact]
     public void ReplaceServesLumaraByDefault()
     {
-        Assert.Equal(WebDecision.ServeLumara, WebModeDecider.Decide(WebMode.Replace, true, true, false, null));
-        Assert.Equal(WebDecision.ServeLumara, WebModeDecider.Decide(WebMode.Replace, true, true, false, "lumara"));
+        Assert.Equal(WebDecision.ServeLumara, WebModeDecider.Decide(WebMode.Replace, true, true, false, false, null));
+        Assert.Equal(WebDecision.ServeLumara, WebModeDecider.Decide(WebMode.Replace, true, true, false, false, "lumara"));
     }
 
     // ?stock=1 wins over a "lumara" cookie, so the fallback URL works no matter what.
@@ -82,8 +82,21 @@ public class WebModeDeciderTests
     [InlineData(true, "lumara")]
     public void TheStandardAppIsAlwaysReachableInReplaceMode(bool stockQuery, string? cookie)
     {
-        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, true, true, stockQuery, cookie));
-        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Replace, false, true, stockQuery, cookie));
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, true, true, stockQuery, false, cookie));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Replace, false, true, stockQuery, false, cookie));
+    }
+
+    // The QR code on a TV asks for the standard app as a fallback for older
+    // plugins (stock=1) and says what it's for (qc=1).
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void QuickConnectOpensInTheAppThisBrowserUses(bool showStockButton)
+    {
+        Assert.Equal(WebDecision.ServeLumara, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, true, true, null));
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, true, true, "stock"));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Off, showStockButton, true, true, true, null));
+        Assert.Equal(WebDecision.PassThrough, WebModeDecider.Decide(WebMode.Replace, showStockButton, false, true, true, null));
     }
 
     // A browser switched to the standard app always keeps a way back to
@@ -93,7 +106,7 @@ public class WebModeDeciderTests
     [InlineData(false)]
     public void TheStockChoiceAlwaysOffersTheWayBack(bool showStockButton)
     {
-        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, false, "stock"));
-        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, true, "stock"));
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, false, false, "stock"));
+        Assert.Equal(WebDecision.StockWithBackButton, WebModeDecider.Decide(WebMode.Replace, showStockButton, true, true, false, "stock"));
     }
 }

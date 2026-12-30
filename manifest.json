@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts opens a title by turning its poster into the page's picture, updates plugins with two presses of OK, and puts critics' scores back in their place. The full list is in Lumara under Settings > About.\n\n### Fixes\n\n- **Quick Connect:** In Replace mode, a Quick Connect code scanned from a Lumara app opens in Lumara instead of the standard web app. It works with the Lumara apps people already have installed.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.1",
+        "checksum": "febb21cc9b28895ef07ec3cb95ec48fd",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.1/lumara-companion_1.4.1.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-30T20:05:02Z",
+        "version": "1.4.1.12"
+      },
+      {
+        "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts opens a title by turning its poster into the page's picture, updates plugins with two presses of OK, and puts critics' scores back in their place. The full list is in Lumara under Settings > About.\n\n### Fixes\n\n- **Quick Connect:** In Replace mode, a Quick Connect code scanned from a Lumara app opens in Lumara instead of the standard web app. It works with the Lumara apps people already have installed.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.1",
+        "checksum": "3b42358a89fae33618e48f86cf53c927",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.1/lumara-companion_1.4.1.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-30T20:05:05Z",
+        "version": "1.4.1.11"
+      },
+      {
         "changelog": "### Improvements\n\n- **Lumara Web 1.2:** The app your server hosts gets a Lower quality button for slow connections, picture and sound badges in the player, and the age rating when a film starts. The full list is in Lumara under Settings > About.\n- **Requests:** a request that isn't in the library yet comes with its release dates: a film's cinema and digital dates from Radarr, a show's next episode from Sonarr, and Seerr's own dates for what they don't know.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.0",
         "checksum": "147e575672ca945fae0e5255d87d8196",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.0/lumara-companion_1.4.0.12.zip",

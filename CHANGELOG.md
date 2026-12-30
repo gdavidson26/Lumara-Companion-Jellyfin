@@ -5,6 +5,16 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.4.1 (2026-12-30)
+
+### Improvements
+
+- **Lumara Web:** The app your server hosts opens a title by turning its poster into the page's picture, updates plugins with two presses of OK, and puts critics' scores back in their place. The full list is in Lumara under Settings > About.
+
+### Fixes
+
+- **Quick Connect:** In Replace mode, a Quick Connect code scanned from a Lumara app opens in Lumara instead of the standard web app. It works with the Lumara apps people already have installed.
+
 ## 1.4.0 (2026-12-30)
 
 ### Improvements
