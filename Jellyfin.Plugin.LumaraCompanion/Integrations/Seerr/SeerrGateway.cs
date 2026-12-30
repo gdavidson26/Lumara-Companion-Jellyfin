@@ -65,6 +65,7 @@ public sealed partial class SeerrGateway : IDisposable
     private readonly ImageSigner _images;
     private readonly ILocalizationManager? _localization;
     private readonly Func<DateTime> _clock;
+    private readonly ReleaseDates _releases;
     private readonly ConcurrentDictionary<string, (DateTime At, string Body)> _details = new();
     private readonly ConcurrentDictionary<string, (DateTime At, string Body)> _services = new();
     private readonly SemaphoreSlim _usersGate = new(1, 1);
@@ -86,6 +87,7 @@ public sealed partial class SeerrGateway : IDisposable
         _images = images;
         _localization = localization;
         _clock = clock ?? (() => DateTime.UtcNow);
+        _releases = new ReleaseDates(client, _clock);
     }
 
     /// <inheritdoc />
@@ -443,6 +445,8 @@ public sealed partial class SeerrGateway : IDisposable
                 return info;
             })
             .ToList();
+        var tvdb = root.Get("externalIds").Long("tvdbId") ?? media.Long("tvdbId");
+        await Task.WhenAll(details.Requests.Select(r => FillReleaseAsync(r, tvdb, cancellationToken))).ConfigureAwait(false);
         details.CanRequest = canKind && (tv
             ? details.Seasons.Any(s => s.Number > 0 && !s.Requested && s.Status is "unknown" or "deleted")
             : details.Item.Status is "unknown" or "deleted" && !openRequests.Any(r => !r.Bool("is4k")));
@@ -595,8 +599,9 @@ public sealed partial class SeerrGateway : IDisposable
     /// <param name="filter">"all", "pending", "approved", "processing", "available", "failed".</param>
     /// <param name="page">Page (1-based).</param>
     /// <param name="cancellationToken">Cancellation.</param>
+    /// <param name="withReleases">Also look up when each title comes out (asks Radarr and Sonarr).</param>
     /// <returns>The page, or <c>null</c>.</returns>
-    public async Task<RequestPage?> RequestsAsync(User user, bool everyone, string filter, int page, CancellationToken cancellationToken)
+    public async Task<RequestPage?> RequestsAsync(User user, bool everyone, string filter, int page, CancellationToken cancellationToken, bool withReleases = false)
     {
         var seerr = await UserForAsync(user.Id, cancellationToken).ConfigureAwait(false);
         if (seerr is null)
@@ -617,13 +622,22 @@ public sealed partial class SeerrGateway : IDisposable
 
         var lookup = ItemLookup(user);
         var list = new List<RequestInfo>();
+        var releases = new List<Task>();
         foreach (var r in doc.RootElement.Arr("results"))
         {
             var info = SeerrMapper.Request(r, seerr.Id, seerr.Permissions);
             await FillTitleAsync(seerr, info.MediaType, info.TmdbId, (t, y, p) => { info.Title = t; info.Year = y; info.Poster = p; }, cancellationToken).ConfigureAwait(false);
-            info.ItemId = lookup(info.MediaType, info.TmdbId, r.Get("media").Long("tvdbId"));
+            var tvdb = r.Get("media").Long("tvdbId");
+            info.ItemId = lookup(info.MediaType, info.TmdbId, tvdb);
             list.Add(info);
+            if (withReleases)
+            {
+                releases.Add(FillReleaseAsync(info, tvdb, cancellationToken));
+            }
         }
+
+        // Side by side, so an app that's down holds the list up only once.
+        await Task.WhenAll(releases).ConfigureAwait(false);
 
         var pages = doc.RootElement.Get("pageInfo").Int("pages") ?? 1;
         return new RequestPage(page, Math.Max(1, pages), list);
@@ -1072,6 +1086,19 @@ public sealed partial class SeerrGateway : IDisposable
         }
 
         _details[mediaType + ":" + tmdbId.ToString(CultureInfo.InvariantCulture)] = (_clock(), body);
+    }
+
+    /// <summary>Adds the release dates to a request someone is still waiting for.</summary>
+    private async Task FillReleaseAsync(RequestInfo info, long? tvdbId, CancellationToken cancellationToken)
+    {
+        if (info.Status is not ("pending" or "approved") || info.MediaStatus == "available" || info.TmdbId <= 0)
+        {
+            return;
+        }
+
+        // Kept from filling in the title a moment ago.
+        var seerr = _details.TryGetValue(info.MediaType + ":" + info.TmdbId.ToString(CultureInfo.InvariantCulture), out var hit) ? hit.Body : null;
+        info.Releases = await _releases.FindAsync(info.MediaType, info.TmdbId, tvdbId, info.Seasons, seerr, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task FillTitleAsync(SeerrUser seerr, string mediaType, long tmdbId, Action<string, int?, string?> set, CancellationToken cancellationToken)

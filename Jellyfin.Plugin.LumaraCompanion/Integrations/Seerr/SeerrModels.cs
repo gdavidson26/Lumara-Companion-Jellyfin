@@ -243,6 +243,9 @@ public sealed class RequestInfo
 
     /// <summary>Gets or sets the estimated completion (ISO 8601 UTC) while downloading.</summary>
     public string? Eta { get; set; }
+
+    /// <summary>Gets or sets when it comes out or came out, while it isn't in the library yet (see <see cref="ReleaseDates"/>).</summary>
+    public IReadOnlyList<ReleaseDate> Releases { get; set; } = [];
 }
 
 /// <summary>A page of requests.</summary>

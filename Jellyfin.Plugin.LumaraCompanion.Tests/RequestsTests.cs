@@ -262,6 +262,65 @@ public sealed class RequestsTests
         Assert.StartsWith("Lumara/Img/tmdb?p=%2Fw342%2F6izw.jpg", rows[0].Entry.Poster, StringComparison.Ordinal);
     }
 
+    // ----- Release dates under requests -----
+
+    [Fact]
+    public void AFilmHasItsCinemaAndDigitalDates()
+    {
+        var film = Parse("""{"inCinemas":"2026-12-04T00:00:00Z","digitalRelease":"2027-02-16T00:00:00Z","physicalRelease":"2027-02-09T00:00:00Z"}""");
+        ReleaseDate cinema = new("2026-12-04", "cinema"), digital = new("2027-02-16", "digital"), disc = new("2027-02-09", "disc");
+        Assert.Equal([cinema, digital, disc], ReleaseDates.FromRadarr(film));
+        Assert.Equal([cinema], ReleaseDates.FromRadarr(Parse("""{"inCinemas":"2026-12-04T00:00:00Z"}""")));
+        Assert.Empty(ReleaseDates.FromRadarr(Parse("""{"title":"Announced"}""")));
+
+        // The disc only counts without a digital date, and Seerr fills the gaps
+        // without replacing what Radarr knows.
+        ReleaseDate later = new("2027-03-01", "digital"), some = new("2026-12-01", "release");
+        Assert.Equal([cinema, digital], ReleaseDates.Pick([cinema, digital, disc], [later, some]));
+        Assert.Equal([cinema, disc], ReleaseDates.Pick([cinema, disc], []));
+        Assert.Equal([cinema, later], ReleaseDates.Pick([disc], [cinema, later]));
+        Assert.Equal([some], ReleaseDates.Pick([], [some]));
+        Assert.Empty(ReleaseDates.Pick([], []));
+    }
+
+    [Fact]
+    public void AShowsDateIsTheNextEpisodeOfTheRequestedSeasons()
+    {
+        var show = Parse("""
+            {"nextAiring":"2027-01-08T02:00:00Z","seasons":[
+              {"seasonNumber":1,"statistics":{"previousAiring":"2025-01-01T02:00:00Z"}},
+              {"seasonNumber":2,"statistics":{"nextAiring":"2027-01-08T02:00:00Z"}},
+              {"seasonNumber":3,"statistics":{"nextAiring":"2027-09-03T01:00:00Z"}}]}
+            """);
+        Assert.Equal([new ReleaseDate("2027-01-08T02:00:00Z", "episode")], ReleaseDates.FromSonarr(show, []));
+        Assert.Equal([new ReleaseDate("2027-09-03T01:00:00Z", "episode")], ReleaseDates.FromSonarr(show, [3]));
+        Assert.Equal([new ReleaseDate("2027-01-08T02:00:00Z", "episode")], ReleaseDates.FromSonarr(show, [3, 2]));
+        Assert.Empty(ReleaseDates.FromSonarr(show, [1]));
+    }
+
+    [Fact]
+    public void SeerrsOwnDatesStandInBeforeApproval()
+    {
+        var now = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+        var film = Parse("""
+            {"releaseDate":"2026-12-04","releases":{"results":[
+              {"iso_3166_1":"FR","release_dates":[{"type":4,"release_date":"2027-01-05T00:00:00.000Z"}]},
+              {"iso_3166_1":"US","release_dates":[{"type":3,"release_date":"2026-12-04T00:00:00.000Z"},{"type":4,"release_date":"2027-02-16T00:00:00.000Z"}]}]}}
+            """);
+        Assert.Equal([new ReleaseDate("2026-12-04", "cinema"), new ReleaseDate("2027-02-16", "digital")], ReleaseDates.Pick([], ReleaseDates.FromSeerr(film, "movie", [], now)));
+        Assert.Equal([new ReleaseDate("2026-12-04", "release")], ReleaseDates.FromSeerr(Parse("""{"releaseDate":"2026-12-04"}"""), "movie", [], now));
+        Assert.Empty(ReleaseDates.FromSeerr(Parse("""{"releaseDate":""}"""), "movie", [], now));
+
+        var show = Parse("""
+            {"firstAirDate":"2022-02-18","nextEpisodeToAir":{"airDate":"2027-01-07","seasonNumber":3},"seasons":[
+              {"seasonNumber":0,"airDate":"2021-01-01"},{"seasonNumber":1,"airDate":"2022-02-18"},
+              {"seasonNumber":2,"airDate":"2025-01-17"},{"seasonNumber":4,"airDate":"2028-03-01"}]}
+            """);
+        Assert.Equal([new ReleaseDate("2027-01-07", "episode")], ReleaseDates.FromSeerr(show, "tv", [], now));
+        Assert.Equal([new ReleaseDate("2025-01-17", "release")], ReleaseDates.FromSeerr(show, "tv", [1, 2], now));
+        Assert.Equal([new ReleaseDate("2028-03-01", "release")], ReleaseDates.FromSeerr(show, "tv", [2, 4], now));
+    }
+
     [Fact]
     public void ArrRelativeStripsUrlBaseAndQuery()
     {

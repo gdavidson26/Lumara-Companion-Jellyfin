@@ -5,6 +5,13 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.4.0 (2026-12-30)
+
+### Improvements
+
+- **Lumara Web 1.2:** The app your server hosts gets a Lower quality button for slow connections, picture and sound badges in the player, and the age rating when a film starts. The full list is in Lumara under Settings > About.
+- **Requests:** a request that isn't in the library yet comes with its release dates: a film's cinema and digital dates from Radarr, a show's next episode from Sonarr, and Seerr's own dates for what they don't know.
+
 ## 1.3.0 (2026-12-29)
 
 ### Features

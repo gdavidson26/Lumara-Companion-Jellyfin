@@ -319,7 +319,7 @@ public class LumaraRequestsController : ControllerBase
             return Unauthorized();
         }
 
-        return Found(await _seerr.RequestsAsync(user, scope == "all", filter, page, cancellationToken).ConfigureAwait(false));
+        return Found(await _seerr.RequestsAsync(user, scope == "all", filter, page, cancellationToken, withReleases: true).ConfigureAwait(false));
     }
 
     /// <summary>Approves, declines or withdraws a request.</summary>
