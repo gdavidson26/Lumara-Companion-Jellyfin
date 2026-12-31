@@ -5,6 +5,12 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.4.2 (2026-12-31)
+
+### Improvements
+
+- **Lumara Web:** In the app your server hosts, opening a title flips its poster over like a card, with the title's wide picture on the back. The card waits until the device has drawn it, so slower devices show the whole flip.
+
 ## 1.4.1 (2026-12-30)
 
 ### Improvements

@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Improvements\n\n- **Lumara Web:** In the app your server hosts, opening a title flips its poster over like a card, with the title's wide picture on the back. The card waits until the device has drawn it, so slower devices show the whole flip.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.2",
+        "checksum": "3a17901af723402ec9a87af22d725896",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.2/lumara-companion_1.4.2.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-31T00:14:05Z",
+        "version": "1.4.2.12"
+      },
+      {
+        "changelog": "### Improvements\n\n- **Lumara Web:** In the app your server hosts, opening a title flips its poster over like a card, with the title's wide picture on the back. The card waits until the device has drawn it, so slower devices show the whole flip.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.2",
+        "checksum": "03c51e1f9181d2b338eebf18e6c261a7",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.2/lumara-companion_1.4.2.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-31T00:14:09Z",
+        "version": "1.4.2.11"
+      },
+      {
         "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts opens a title by turning its poster into the page's picture, updates plugins with two presses of OK, and puts critics' scores back in their place. The full list is in Lumara under Settings > About.\n\n### Fixes\n\n- **Quick Connect:** In Replace mode, a Quick Connect code scanned from a Lumara app opens in Lumara instead of the standard web app. It works with the Lumara apps people already have installed.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.1",
         "checksum": "febb21cc9b28895ef07ec3cb95ec48fd",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.1/lumara-companion_1.4.1.12.zip",
