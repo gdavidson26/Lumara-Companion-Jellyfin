@@ -5,6 +5,17 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.4.3 (2026-12-31)
+
+### Improvements
+
+- **Lumara Web:** The app your server hosts lets people change who's watching from the menu under their name, without a password. Signing out asks first.
+
+### Fixes
+
+- **Quick Connect:** Lumara's approval page asks who a TV's code is for and names them on the button, so scanning with someone else's phone no longer signs the TV in as the wrong person.
+- **Plugins:** Removing a plugin in Lumara starts on Remove, so pressing OK twice removes it, and the selection then moves to Restart.
+
 ## 1.4.2 (2026-12-31)
 
 ### Improvements

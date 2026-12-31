@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts lets people change who's watching from the menu under their name, without a password. Signing out asks first.\n\n### Fixes\n\n- **Quick Connect:** Lumara's approval page asks who a TV's code is for and names them on the button, so scanning with someone else's phone no longer signs the TV in as the wrong person.\n- **Plugins:** Removing a plugin in Lumara starts on Remove, so pressing OK twice removes it, and the selection then moves to Restart.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.3",
+        "checksum": "1410480eb9a780a35c8ee9b58aa5bc03",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.3/lumara-companion_1.4.3.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-31T03:13:08Z",
+        "version": "1.4.3.12"
+      },
+      {
+        "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts lets people change who's watching from the menu under their name, without a password. Signing out asks first.\n\n### Fixes\n\n- **Quick Connect:** Lumara's approval page asks who a TV's code is for and names them on the button, so scanning with someone else's phone no longer signs the TV in as the wrong person.\n- **Plugins:** Removing a plugin in Lumara starts on Remove, so pressing OK twice removes it, and the selection then moves to Restart.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.3",
+        "checksum": "ed5c207e9e90b818f113e039313fb2cd",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.3/lumara-companion_1.4.3.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-31T03:13:13Z",
+        "version": "1.4.3.11"
+      },
+      {
         "changelog": "### Improvements\n\n- **Lumara Web:** In the app your server hosts, opening a title flips its poster over like a card, with the title's wide picture on the back. The card waits until the device has drawn it, so slower devices show the whole flip.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.2",
         "checksum": "3a17901af723402ec9a87af22d725896",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.2/lumara-companion_1.4.2.12.zip",
