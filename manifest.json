@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Features\n\n- **Plugin settings in Lumara:** Lumara Web can show any plugin's settings page without leaving Lumara.\n- **Jellystat:** Link Jellystat and Lumara's Now playing screen shows viewing history for admins: who watches, what they watch, and how it plays. Viewers' addresses are never passed on.\n\n### Improvements\n\n- **Settings in Lumara:** Everything on the plugin's settings page can be set in Lumara too, under Server, from a TV as well.\n- **Settings page:** The plugin's page in Jellyfin's dashboard has a new look, in seven short parts instead of one long list.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.5.0",
+        "checksum": "def210448b886170376fb73b3db807a5",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.5.0/lumara-companion_1.5.0.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-31T13:57:43Z",
+        "version": "1.5.0.12"
+      },
+      {
+        "changelog": "### Features\n\n- **Plugin settings in Lumara:** Lumara Web can show any plugin's settings page without leaving Lumara.\n- **Jellystat:** Link Jellystat and Lumara's Now playing screen shows viewing history for admins: who watches, what they watch, and how it plays. Viewers' addresses are never passed on.\n\n### Improvements\n\n- **Settings in Lumara:** Everything on the plugin's settings page can be set in Lumara too, under Server, from a TV as well.\n- **Settings page:** The plugin's page in Jellyfin's dashboard has a new look, in seven short parts instead of one long list.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.5.0",
+        "checksum": "65bbd558713c607190f93128f48539c7",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.5.0/lumara-companion_1.5.0.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-31T13:57:45Z",
+        "version": "1.5.0.11"
+      },
+      {
         "changelog": "### Improvements\n\n- **Lumara Web:** The app your server hosts lets people change who's watching from the menu under their name, without a password. Signing out asks first.\n\n### Fixes\n\n- **Quick Connect:** Lumara's approval page asks who a TV's code is for and names them on the button, so scanning with someone else's phone no longer signs the TV in as the wrong person.\n- **Plugins:** Removing a plugin in Lumara starts on Remove, so pressing OK twice removes it, and the selection then moves to Restart.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.4.3",
         "checksum": "1410480eb9a780a35c8ee9b58aa5bc03",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.4.3/lumara-companion_1.4.3.12.zip",

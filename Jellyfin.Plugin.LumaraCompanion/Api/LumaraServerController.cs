@@ -86,6 +86,8 @@ public class LumaraServerController : ControllerBase
             WebMode = c.WebMode.ToString(),
             WebAvailable = _files.IsAvailable,
             Household = c.HouseholdNowPlaying,
+            // Lumara Web can show other plugins' settings pages (GET /Lumara/PluginPage).
+            PluginPages = true,
             Maintenance = Maintenance.Evaluate(c.Maintenance, DateTime.UtcNow),
             Branding = new
             {
@@ -223,11 +225,13 @@ public class LumaraServerController : ControllerBase
         return PhysicalFile(file.Value.Path, file.Value.ContentType);
     }
 
-    // Reads the body in chunks and stops as soon as it's over the limit, so a
-    // huge upload can't fill memory.
+    // The picture itself, or { "Data": "<base64>" } from Lumara's own settings
+    // screen, whose requests are text. Read in chunks, stopping as soon as it's
+    // over the limit, so a huge upload can't fill memory.
     private async Task<IActionResult> UploadImage(BrandImage image)
     {
-        var max = BrandingService.MaxBytes(image);
+        var asJson = Request.HasJsonContentType();
+        var max = asJson ? BrandingService.MaxJsonBytes(image) : BrandingService.MaxBytes(image);
         using var buffer = new MemoryStream();
         var chunk = new byte[16 * 1024];
         int read;
@@ -240,7 +244,8 @@ public class LumaraServerController : ControllerBase
             }
         }
 
-        if (!_branding.Save(image, buffer.ToArray(), out var error))
+        var picture = asJson ? BrandingService.FromJson(buffer.ToArray()) : buffer.ToArray();
+        if (!_branding.Save(image, picture, out var error))
         {
             return BadRequest(error);
         }

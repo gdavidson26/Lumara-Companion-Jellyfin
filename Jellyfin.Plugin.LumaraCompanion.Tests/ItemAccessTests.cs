@@ -44,10 +44,23 @@ public class ItemAccessTests
         Assert.Equal([id], calls);
     }
 
+    [Fact]
+    public void ARowJellyfinCannotReadCountsAsMissing()
+    {
+        var library = FakeLibrary.Create(out var calls);
+        var id = FakeLibrary.Unreadable;
+        Assert.Null(ItemAccess.Find(library, id));
+        Assert.Null(ItemAccess.Visible(library, new User("kid", "x", "y"), id));
+        Assert.Equal([id, id], calls);
+    }
+
     /// <summary>An <see cref="ILibraryManager"/> that knows no items and records lookups.</summary>
     public class FakeLibrary : DispatchProxy
     {
         private List<Guid> _calls = [];
+
+        /// <summary>Jellyfin 10.11 throws for this one: its placeholder row.</summary>
+        public static Guid Unreadable { get; } = new("00000000-0000-0000-0000-000000000001");
 
         public static ILibraryManager Create(out List<Guid> calls)
         {
@@ -61,7 +74,7 @@ public class ItemAccessTests
             if (targetMethod?.Name == nameof(ILibraryManager.GetItemById) && args is [Guid id, ..])
             {
                 _calls.Add(id);
-                return null;
+                return id == Unreadable ? throw new InvalidOperationException("Cannot deserialize unknown type.") : null;
             }
 
             throw new NotSupportedException(targetMethod?.Name);

@@ -21,7 +21,7 @@
          major it's built for (11 = 10.11, 12 = 12.x): Jellyfin installs the
          highest compatible version from a repository, so the 12 build must
          outrank the 10.11 build or a 12 server could pick the wrong DLL. -->
-    <VersionPrefix>1.4.3</VersionPrefix>
+    <VersionPrefix>1.5.0</VersionPrefix>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -64,6 +64,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Web\stock-button.js" />
+    <EmbeddedResource Include="Web\plugin-page.html" />
+    <EmbeddedResource Include="Web\plugin-page.js" />
+    <EmbeddedResource Include="Web\plugin-page.css" />
   </ItemGroup>
 
   <ItemGroup>

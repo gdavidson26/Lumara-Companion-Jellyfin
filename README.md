@@ -80,7 +80,8 @@ are missing, the standard app opens instead, so a broken install never locks any
 - A settings page for every integration, each with a connection test.
 - The *arr apps' view of a title (quality profile, files, tags), a release search or a Bazarr
   subtitle search on demand, and links to the apps.
-- App health, Prowlarr's failing indexers, and Jellystat's most watched lists.
+- App health and Prowlarr's failing indexers.
+- Viewing history from Jellystat in Lumara's Now playing screen, for admins.
 - Seerr accounts next to every Jellyfin user, with warnings worth a look and one-step import.
 - Optional auto-requests of the next season or the next film in a collection (each person can
   turn it off for themselves).
@@ -106,7 +107,7 @@ connection**. All are optional.
 | Bazarr | Missing subtitles and subtitle searches (admins) |
 | Prowlarr | Indexer health (admins) |
 | Shoko | Anime episodes on the calendar |
-| Jellystat | Most watched titles and most active people (admins) |
+| Jellystat | Viewing history in Now playing: who watches, what, and how it plays (admins) |
 | qBittorrent, SABnzbd | Downloads the *arr apps don't track, and download speed (admins) |
 | TMDB, MDBList | Ratings and where to watch |
 
@@ -200,6 +201,8 @@ Jellyfin session.
 | `GET Downloads` | signed in | All downloads (admins) or your requests' downloads |
 | `GET Arr/Item/{itemId}`, `POST Arr/Item/{itemId}/{Search,Subtitles}` | admin | Radarr/Sonarr/Bazarr info and searches for a title |
 | `GET Arr/Health`, `GET Arr/Stats`, `POST Arr/TagSync` | admin | App health, Jellystat statistics, copy *arr tags now |
+| `GET Jellystat/NowPlaying`, `GET Jellystat/Overview?days=` | admin | Viewing history for the people watching now, and for the whole server |
+| `GET PluginPage`, `PluginPage.js`, `PluginPage.css` | anyone | The empty page Lumara Web opens a plugin's settings in (the settings themselves need an admin) |
 | `GET Img/{source}?p=&s=` | anyone | Posters passed through the server (signed addresses only) |
 
 ## License

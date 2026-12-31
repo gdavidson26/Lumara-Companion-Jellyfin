@@ -100,6 +100,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
             sp.GetRequiredService<LibraryIndex>(),
             sp.GetRequiredService<ImageSigner>()));
         serviceCollection.AddSingleton(sp => new ArrTools(sp.GetRequiredService<ServiceClient>()));
+        serviceCollection.AddSingleton(sp => new Integrations.Jellystat.JellystatService(sp.GetRequiredService<ServiceClient>()));
         serviceCollection.AddSingleton(sp => new TagSync(
             sp.GetRequiredService<ServiceClient>(),
             sp.GetRequiredService<ILibraryManager>(),

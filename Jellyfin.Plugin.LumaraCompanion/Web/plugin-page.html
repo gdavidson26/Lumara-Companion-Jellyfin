@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  Lumara Companion for Jellyfin
+  Copyright (C) 2026 Lumara
+  Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+  The page Lumara shows another plugin's settings in (see plugin-page.js).
+  {BASE} is the server's own base path, put in by PluginPageFiles.
+-->
+<html lang="en" data-theme="dark" data-form="desktop" class="layout-desktop">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <base href="{BASE}/web/">
+    <title>Plugin settings</title>
+    <link rel="stylesheet" href="{BASE}/Lumara/PluginPage.css">
+</head>
+<body>
+    <div id="page-progress" data-on="true" role="progressbar" aria-label="Working"></div>
+    <nav id="page-tabs" aria-label="Pages" hidden></nav>
+    <main id="page-root" class="mainAnimatedPages skinBody"></main>
+    <div id="page-toasts" role="status" aria-live="polite"></div>
+    <script src="{BASE}/Lumara/PluginPage.js"></script>
+</body>
+</html>

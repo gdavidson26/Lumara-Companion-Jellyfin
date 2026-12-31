@@ -14,33 +14,95 @@
 </head>
 <body>
 <div id="LumaraCompanionPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <style>
+        /* Everything is scoped to this page. The greys are see-through, so they
+           work on whatever dashboard theme the server uses. */
+        #LumaraCompanionPage { --lm-accent: #f2b66d; --lm-fill: rgba(140, 140, 150, .1); --lm-line: rgba(140, 140, 150, .28); }
+        #LumaraCompanionPage .lm-top { margin: 0 0 1.5em; }
+        #LumaraCompanionPage .lm-top h2 { margin: 0; font-size: 1.7em; font-weight: 600; }
+        #LumaraCompanionPage .lm-top p { margin: .35em 0 0; opacity: .75; }
+        #LumaraCompanionPage .lm-top a { color: inherit; }
+        #LumaraCompanionPage .lm-layout { display: flex; align-items: flex-start; }
+        #LumaraCompanionPage .lm-parts { position: sticky; top: 5em; flex: 0 0 14em; margin-right: 2.5em; }
+        #LumaraCompanionPage .lm-parts button { display: block; width: 100%; margin: 0 0 .25em; padding: .7em 1em; border: 0; border-radius: .6em; background: none; color: inherit; font: inherit; text-align: left; opacity: .75; cursor: pointer; }
+        #LumaraCompanionPage .lm-parts button:hover { background: var(--lm-fill); opacity: 1; }
+        #LumaraCompanionPage .lm-parts button:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 1px; }
+        #LumaraCompanionPage .lm-parts button[aria-selected="true"] { background: var(--lm-fill); box-shadow: inset 3px 0 0 var(--lm-accent); font-weight: 600; opacity: 1; }
+        #LumaraCompanionPage .lm-body { flex: 1 1 auto; min-width: 0; max-width: 46em; }
+        #LumaraCompanionPage .lm-part[hidden] { display: none; }
+        #LumaraCompanionPage .lm-part h3 { margin: 0 0 .3em; font-size: 1.3em; font-weight: 600; }
+        #LumaraCompanionPage .lm-part h4 { margin: 2em 0 .6em; font-size: 1.05em; font-weight: 600; }
+        #LumaraCompanionPage .lm-intro { margin: 0 0 1.5em; opacity: .75; }
+        #LumaraCompanionPage .button-submit { background: var(--lm-accent); color: #16130d; }
+        #LumaraCompanionPage .lm-service { margin: 0 0 .5em; border: 1px solid var(--lm-line); border-radius: .7em; }
+        #LumaraCompanionPage .lm-service summary { display: flex; align-items: center; padding: .8em 1em; border-radius: .7em; cursor: pointer; list-style: none; }
+        #LumaraCompanionPage .lm-service summary::-webkit-details-marker { display: none; }
+        #LumaraCompanionPage .lm-service summary:hover { background: var(--lm-fill); }
+        #LumaraCompanionPage .lm-service summary:focus-visible { outline: 2px solid var(--lm-accent); }
+        #LumaraCompanionPage .lm-service-text { flex: 1 1 auto; min-width: 0; margin-right: 1em; }
+        #LumaraCompanionPage .lm-service-text .fieldDescription { margin: .15em 0 0; }
+        #LumaraCompanionPage .lm-state { flex: 0 0 auto; font-size: .9em; opacity: .65; }
+        #LumaraCompanionPage .lm-state[data-linked="true"] { opacity: 1; }
+        #LumaraCompanionPage .lm-state[data-linked="true"]::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .5em; border-radius: 50%; background: var(--lm-accent); vertical-align: .1em; }
+        #LumaraCompanionPage .lm-service-form { padding: 0 1em 1em; }
+        #LumaraCompanionPage .lm-person { padding: .6em 0; border-bottom: 1px solid var(--lm-line); }
+        #LumaraCompanionPage .lm-person label { display: flex; align-items: center; }
+        #LumaraCompanionPage .lm-person label > * { margin-right: .75em; }
+        #LumaraCompanionPage .lm-picture { max-width: 20em; max-height: 7.5em; margin: .5em 0; border-radius: .5em; }
+        #LumaraCompanionPage input[type="datetime-local"] { color-scheme: dark; }
+        #LumaraCompanionPage input[type="file"] { display: block; margin: .5em 0; }
+        #LumaraCompanionPage textarea { box-sizing: border-box; width: 100%; padding: .7em; border: 1px solid var(--lm-line); border-radius: .5em; background: var(--lm-fill); color: inherit; font-family: monospace; }
+        @media (max-width: 60em) {
+            #LumaraCompanionPage .lm-layout { display: block; }
+            #LumaraCompanionPage .lm-parts { position: static; display: flex; margin: 0 0 1.5em; overflow-x: auto; scrollbar-width: none; }
+            #LumaraCompanionPage .lm-parts::-webkit-scrollbar { display: none; }
+            #LumaraCompanionPage .lm-parts button { flex: 0 0 auto; width: auto; margin: 0 .25em 0 0; white-space: nowrap; }
+            #LumaraCompanionPage .lm-parts button[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--lm-accent); }
+        }
+    </style>
     <div data-role="content">
         <div class="content-primary">
-            <h2 class="sectionTitle">Lumara Companion</h2>
+            <div class="lm-top">
+                <h2>Lumara Companion</h2>
+                <p id="lumaraInApp" style="display:none;">These settings are in Lumara too: <a id="lumaraOpen" target="_blank" rel="noopener">open Lumara</a>, then Server &gt; Plugins.</p>
+            </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Web app</h3>
+            <div class="lm-layout">
+            <div class="lm-parts" role="tablist" aria-label="Lumara Companion settings">
+                <button type="button" role="tab" data-part="web" aria-selected="true">Web app</button>
+                <button type="button" role="tab" data-part="look" aria-selected="false">Sign-in look</button>
+                <button type="button" role="tab" data-part="services" aria-selected="false">Linked services</button>
+                <button type="button" role="tab" data-part="rules" aria-selected="false">Requests and calendar</button>
+                <button type="button" role="tab" data-part="household" aria-selected="false">Household</button>
+                <button type="button" role="tab" data-part="maintenance" aria-selected="false">Maintenance</button>
+                <button type="button" role="tab" data-part="defaults" aria-selected="false">Default settings</button>
+            </div>
+            <div class="lm-body">
+
+            <div class="lm-part" role="tabpanel" data-part="web">
+                <h3>Web app</h3>
+                <p class="lm-intro">What people see when they open the server's address in a browser. The standard app always stays at <code>/web/?stock=1</code>.</p>
                 <div class="selectContainer">
                     <label class="selectLabel" for="lumaraWebMode">Which web app opens at this server's address</label>
                     <select is="emby-select" id="lumaraWebMode" class="emby-select-withcolor emby-select">
-                        <option value="Off">Off: only the standard Jellyfin web app</option>
-                        <option value="SideBySide">Side by side: Lumara at /Lumara/Web/, plus a button in the standard app</option>
-                        <option value="Replace">Replace: Lumara opens by default; anyone can switch back to the standard app</option>
+                        <option value="Off">Standard app only</option>
+                        <option value="SideBySide">Side by side</option>
+                        <option value="Replace">Lumara first</option>
                     </select>
                     <div class="fieldDescription" id="lumaraWebHint"></div>
                 </div>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input is="emby-checkbox" type="checkbox" id="lumaraStockButton">
-                        <span>Show a Lumara button in the standard web app</span>
+                        <span>Lumara button in the standard app</span>
                     </label>
-                    <div class="fieldDescription">The standard app is always available at <code>/web/?stock=1</code>, whatever you choose here.</div>
+                    <div class="fieldDescription">Adds a button to the standard app's header that opens Lumara.</div>
                 </div>
                 <button is="emby-button" type="button" id="lumaraSaveWeb" class="raised button-submit block"><span>Save web app settings</span></button>
             </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Household</h3>
+            <div class="lm-part" role="tabpanel" data-part="household" hidden>
+                <h3>Household</h3>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input is="emby-checkbox" type="checkbox" id="lumaraHousehold">
@@ -51,9 +113,9 @@
                 <button is="emby-button" type="button" id="lumaraSaveHousehold" class="raised button-submit block"><span>Save household setting</span></button>
             </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Maintenance notice</h3>
-                <p class="fieldDescription">Lumara apps show this as a banner, with a countdown before it starts. Times are in this browser's time zone.</p>
+            <div class="lm-part" role="tabpanel" data-part="maintenance" hidden>
+                <h3>Maintenance</h3>
+                <p class="lm-intro">Lumara apps show the notice as a banner, with a countdown before it starts. Times are in this browser's time zone.</p>
                 <div class="checkboxContainer">
                     <label class="emby-checkbox-label">
                         <input is="emby-checkbox" type="checkbox" id="lumaraMaintOn">
@@ -87,15 +149,15 @@
                 <button is="emby-button" type="button" id="lumaraSaveMaint" class="raised button-submit block"><span>Save maintenance notice</span></button>
             </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Branding</h3>
-                <p class="fieldDescription">How Lumara apps present this server on the sign-in screen. Leave a field empty for Lumara's default.</p>
+            <div class="lm-part" role="tabpanel" data-part="look" hidden>
+                <h3>Sign-in look</h3>
+                <p class="lm-intro">How this server appears on Lumara's sign-in screens. Leave a field empty for Lumara's default.</p>
                 <div class="inputContainer">
                     <label class="inputLabel" for="lumaraBrandName">Server name</label>
                     <input is="emby-input" type="text" id="lumaraBrandName" maxlength="40">
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel" for="lumaraBrandMessage">Sign-in message</label>
+                    <label class="inputLabel" for="lumaraBrandMessage">Message</label>
                     <input is="emby-input" type="text" id="lumaraBrandMessage" maxlength="300" placeholder="Ask Sam for an account.">
                 </div>
                 <div class="selectContainer">
@@ -120,35 +182,43 @@
                     </select>
                 </div>
                 <button is="emby-button" type="button" id="lumaraSaveBrand" class="raised button-submit block"><span>Save branding</span></button>
-                <div style="margin-top:1.5em;">
-                    <div class="inputLabel">Logo (PNG, JPEG or WebP, up to 512 KB)</div>
-                    <img id="lumaraLogoPreview" alt="Current logo" style="display:none;max-height:64px;max-width:240px;margin:.5em 0;">
+                <h4>Logo</h4>
+                <div>
+                    <div class="fieldDescription">PNG, JPEG or WebP, up to 512 KB.</div>
+                    <img id="lumaraLogoPreview" class="lm-picture" alt="Current logo" style="display:none;">
                     <div id="lumaraLogoNone" class="fieldDescription">No logo yet.</div>
-                    <input type="file" id="lumaraLogoFile" accept="image/png,image/jpeg,image/webp" style="margin:.5em 0;display:block;">
+                    <input type="file" id="lumaraLogoFile" accept="image/png,image/jpeg,image/webp">
                     <button is="emby-button" type="button" id="lumaraLogoUpload" class="raised emby-button"><span>Upload logo</span></button>
                     <button is="emby-button" type="button" id="lumaraLogoRemove" class="raised emby-button"><span>Remove logo</span></button>
                     <div class="fieldDescription" id="lumaraLogoResult"></div>
                 </div>
-                <div style="margin-top:1.5em;">
-                    <div class="inputLabel">Sign-in banner (PNG, JPEG or WebP, up to 2 MB)</div>
-                    <div class="fieldDescription">A wide picture behind the Lumara sign-in screen. 1920 by 1080 works best; the middle stays visible on phones.</div>
-                    <img id="lumaraBannerPreview" alt="Current banner" style="display:none;max-height:120px;max-width:320px;margin:.5em 0;">
-                    <div id="lumaraBannerNone" class="fieldDescription">No banner yet.</div>
-                    <input type="file" id="lumaraBannerFile" accept="image/png,image/jpeg,image/webp" style="margin:.5em 0;display:block;">
-                    <button is="emby-button" type="button" id="lumaraBannerUpload" class="raised emby-button"><span>Upload banner</span></button>
-                    <button is="emby-button" type="button" id="lumaraBannerRemove" class="raised emby-button"><span>Remove banner</span></button>
+                <h4>Background picture</h4>
+                <div>
+                    <div class="fieldDescription">PNG, JPEG or WebP, up to 2 MB. 1920 by 1080 works best; the middle stays visible on phones.</div>
+                    <img id="lumaraBannerPreview" class="lm-picture" alt="Current background picture" style="display:none;">
+                    <div id="lumaraBannerNone" class="fieldDescription">No picture yet.</div>
+                    <input type="file" id="lumaraBannerFile" accept="image/png,image/jpeg,image/webp">
+                    <button is="emby-button" type="button" id="lumaraBannerUpload" class="raised emby-button"><span>Upload picture</span></button>
+                    <button is="emby-button" type="button" id="lumaraBannerRemove" class="raised emby-button"><span>Remove picture</span></button>
                     <div class="fieldDescription" id="lumaraBannerResult"></div>
                 </div>
             </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Integrations</h3>
-                <p class="fieldDescription">Addresses and API keys are encrypted and kept on this server. They're never sent to anyone's TV, phone or browser, including this page. Lumara apps reach these services through the server.</p>
+            <div class="lm-part" role="tabpanel" data-part="services" hidden>
+                <h3>Linked services</h3>
+                <p class="lm-intro">The server talks to these for everyone. Addresses and keys are encrypted here and never sent to a TV, phone or browser, this page included.</p>
                 <div id="lumaraIntegrations"></div>
+                <div id="lumaraSeerrUsersSection" style="display:none;">
+                    <h4>Seerr accounts</h4>
+                    <p class="fieldDescription">Lumara requests use each person's own Seerr account. People without one can't request from Lumara until they're added here (Seerr gives them its default permissions).</p>
+                    <div id="lumaraSeerrUsers"></div>
+                    <div class="fieldDescription" id="lumaraSeerrUsersResult"></div>
+                    <button is="emby-button" type="button" id="lumaraImportUsers" class="raised emby-button block"><span>Add the selected people to Seerr</span></button>
+                </div>
             </div>
 
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Requests, calendar and tags</h3>
+            <div class="lm-part" role="tabpanel" data-part="rules" hidden>
+                <h3>Requests and calendar</h3>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input is="emby-checkbox" type="checkbox" id="lumaraAutoSeason">
@@ -186,19 +256,13 @@
                 <button is="emby-button" type="button" id="lumaraTagsNow" class="raised emby-button block"><span>Copy tags now</span></button>
             </div>
 
-            <div class="verticalSection" id="lumaraSeerrUsersSection" style="display:none;">
-                <h3 class="sectionTitle">Seerr accounts</h3>
-                <p class="fieldDescription">Lumara requests use each person's own Seerr account. People without one can't request from Lumara until they're added here (Seerr gives them its default permissions).</p>
-                <div id="lumaraSeerrUsers"></div>
-                <div class="fieldDescription" id="lumaraSeerrUsersResult"></div>
-                <button is="emby-button" type="button" id="lumaraImportUsers" class="raised emby-button block"><span>Add the selected people to Seerr</span></button>
-            </div>
-
-            <div class="verticalSection">
-                <h3 class="sectionTitle">Default Lumara settings</h3>
-                <p class="fieldDescription">Optional. A JSON object of settings every Lumara app starts from, before each person's own choices. Leave as {} for none.</p>
-                <textarea id="lumaraDefaults" rows="6" style="width:100%;font-family:monospace;"></textarea>
+            <div class="lm-part" role="tabpanel" data-part="defaults" hidden>
+                <h3>Default settings</h3>
+                <p class="lm-intro">What every Lumara app starts from, before each person's own choices. Lumara's Server &gt; Defaults screen fills this in for you; it's a JSON object, and {} means none.</p>
+                <textarea id="lumaraDefaults" rows="10" spellcheck="false" aria-label="Default settings"></textarea>
                 <button is="emby-button" type="button" id="lumaraSaveDefaults" class="raised button-submit block"><span>Save defaults</span></button>
+            </div>
+            </div>
             </div>
         </div>
     </div>
@@ -214,20 +278,27 @@
             };
             // What each one is for, in one line.
             var uses = {
-                Seerr: 'Requests, discovery, problem reports and the watchlist. API key: Seerr > Settings > General.',
-                Radarr: 'Film calendar, downloads, tags and per-title tools for admins.',
-                Sonarr: 'Episode calendar, downloads, tags and per-title tools for admins.',
-                Lidarr: 'Album calendar, downloads and tags.',
-                Bazarr: 'Missing subtitles and subtitle searches on title pages (admins).',
-                Prowlarr: 'Indexer health on the Server page (admins).',
+                Seerr: 'Requests, discovery, problem reports and the watchlist. Its key is in Seerr under Settings > General.',
+                Radarr: 'Film releases on the calendar, downloads, and tools for admins on each film.',
+                Sonarr: 'Episodes on the calendar, downloads, and tools for admins on each show.',
+                Lidarr: 'Albums on the calendar, and their downloads.',
+                Bazarr: 'Missing subtitles and subtitle searches on each title, for admins.',
+                Prowlarr: 'Shows in Server > Apps when an indexer stops working.',
                 Shoko: 'Anime episodes on the calendar.',
-                Jellystat: 'Most watched titles and most active people on the Server page (admins).',
-                Tmdb: 'Ratings and where to watch on title pages.',
-                MdbList: 'Ratings from IMDb, Rotten Tomatoes, Metacritic and more.',
-                Omdb: 'Awards (Oscars, wins and nominations) on title pages, and IMDb, Rotten Tomatoes and Metacritic scores when MDBList isn’t set up.',
-                QBittorrent: 'Downloads the *arr apps don\u2019t know about, and download speed (admins). Uses its web UI login.',
-                Sabnzbd: 'Downloads the *arr apps don\u2019t know about, and download speed (admins).'
+                Jellystat: 'Viewing history in Server > Now playing: who watches, what they watch, and how it plays. Create a key in Jellystat under Settings > API Keys.',
+                Tmdb: 'TMDB ratings, and lists for Home.',
+                MdbList: 'Ratings from IMDb, Rotten Tomatoes, Metacritic and others.',
+                Omdb: 'Awards, plus ratings when MDBList isn\u2019t linked.',
+                QBittorrent: 'Download speed, and downloads the other apps don\u2019t know about. Uses its web login.',
+                Sabnzbd: 'Download speed, and downloads the other apps don\u2019t know about.'
             };
+            // The same groups, in the same order, as Lumara's own screen.
+            var groups = [
+                ['Requests and the calendar', ['Seerr', 'Radarr', 'Sonarr', 'Lidarr', 'Shoko']],
+                ['Viewing statistics', ['Jellystat']],
+                ['Ratings and awards', ['MdbList', 'Tmdb', 'Omdb']],
+                ['Downloads and subtitles', ['QBittorrent', 'Sabnzbd', 'Bazarr', 'Prowlarr']]
+            ];
             // Integrations whose title pages can link to the app itself.
             var linkable = { Radarr: true, Sonarr: true, Bazarr: true };
             // Example addresses with each service's default port.
@@ -238,9 +309,9 @@
                 QBittorrent: 'http://qbittorrent:8080', Sabnzbd: 'http://sabnzbd:8080'
             };
             var hints = {
-                Off: 'Nothing changes for your users.',
-                SideBySide: 'People keep the standard app and can open Lumara from its header.',
-                Replace: 'Lumara opens at the server address. If the Lumara files are missing, the standard app opens instead.'
+                Off: 'Nothing changes for anyone.',
+                SideBySide: 'The standard app opens first. Lumara is at /Lumara/Web/.',
+                Replace: 'Lumara opens first, and anyone can switch back to the standard app.'
             };
 
             function json(method, path, body) {
@@ -253,14 +324,12 @@
                 });
             }
 
-            // Jellyfin's styled text box. Customized built-ins only upgrade when
-            // parsed or created with `is`, and Jellyfin's web-components polyfill
-            // breaks createElement's options argument, so parse a fixed snippet.
-            // Nothing from the server goes into this markup.
-            function input(type, placeholder) {
-                var holder = document.createElement('div');
-                holder.innerHTML = '<input is="emby-input" class="emby-input">';
-                var i = holder.firstChild;
+            // A text box in Jellyfin's style. Only the class: its emby-input
+            // element expects to make its own label and throws without one.
+            function input(type, name, placeholder) {
+                var i = document.createElement('input');
+                i.className = 'emby-input';
+                i.setAttribute('aria-label', name);
                 i.type = type;
                 i.placeholder = placeholder;
                 i.autocomplete = 'off';
@@ -277,36 +346,56 @@
 
             function renderIntegrations(list) {
                 var host = page.querySelector('#lumaraIntegrations');
+                // Saving redraws the list; what was open stays open.
+                var open = Array.prototype.map.call(host.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-kind'); });
                 host.textContent = '';
-                list.forEach(function (s) {
-                    var row = el('div', 'paperList');
-                    row.style.cssText = 'padding:1em;margin-bottom:.75em;';
-                    var head = el('div');
-                    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
-                    head.appendChild(el('strong', '', labels[s.Kind] || s.Kind));
+                var known = groups.reduce(function (all, g) { return all.concat(g[1]); }, []);
+                var rest = list.map(function (s) { return s.Kind; }).filter(function (k) { return known.indexOf(k) < 0; });
+                groups.concat(rest.length ? [['Other', rest]] : []).forEach(function (g) {
+                    host.appendChild(el('h4', '', g[0]));
+                    g[1].forEach(function (kind) {
+                        var s = list.filter(function (x) { return x.Kind === kind; })[0];
+                        if (s) host.appendChild(service(s, open.indexOf(kind) >= 0));
+                    });
+                });
+            }
+
+            // One service: a line that opens to its address and key.
+            function service(s, open) {
+                    var box = el('details', 'lm-service');
+                    box.setAttribute('data-kind', s.Kind);
+                    box.open = open;
                     var configured = s.ApiKeyConfigured && (!s.NeedsUrl || s.UrlConfigured) && (!s.NeedsUsername || s.UsernameConfigured);
-                    head.appendChild(el('span', 'fieldDescription', configured ? 'Configured' : 'Not set up'));
-                    row.appendChild(head);
-                    if (uses[s.Kind]) row.appendChild(el('div', 'fieldDescription', uses[s.Kind]));
+                    var head = el('summary');
+                    var words = el('div', 'lm-service-text');
+                    words.appendChild(el('strong', '', labels[s.Kind] || s.Kind));
+                    if (uses[s.Kind]) words.appendChild(el('div', 'fieldDescription', uses[s.Kind]));
+                    head.appendChild(words);
+                    var state = el('span', 'lm-state', configured ? 'Linked' : 'Not linked');
+                    state.setAttribute('data-linked', configured ? 'true' : 'false');
+                    head.appendChild(state);
+                    box.appendChild(head);
+                    var row = el('div', 'lm-service-form');
+                    box.appendChild(row);
 
                     var url = null;
                     if (s.NeedsUrl) {
-                        url = input('url', s.UrlConfigured ? 'Address saved (type to replace)' : examples[s.Kind] || 'http://');
+                        url = input('url', 'Address', s.UrlConfigured ? 'Address saved (type to replace)' : examples[s.Kind] || 'http://');
                         row.appendChild(url);
                     }
                     var user = null;
                     if (s.NeedsUsername) {
-                        user = input('text', s.UsernameConfigured ? 'User name saved (type to replace)' : 'User name');
+                        user = input('text', 'User name', s.UsernameConfigured ? 'User name saved (type to replace)' : 'User name');
                         row.appendChild(user);
                     }
-                    var key = input('password', s.NeedsUsername
+                    var key = input('password', s.NeedsUsername ? 'Password' : 'API key', s.NeedsUsername
                         ? (s.ApiKeyConfigured ? 'Password saved (type to replace)' : 'Password')
                         : (s.ApiKeyConfigured ? 'API key saved (type to replace)' : 'API key'));
                     row.appendChild(key);
                     var link = null;
                     if (linkable[s.Kind]) {
                         // Not a secret: admins see it as a link on title pages.
-                        link = input('url', 'Address you open it at in a browser, for links (optional)');
+                        link = input('url', 'Address for links', 'Address you open it at in a browser, for links (optional)');
                         link.value = s.LinkUrl || '';
                         row.appendChild(link);
                     }
@@ -327,7 +416,7 @@
                             load();
                         }, function () { result.textContent = 'Couldn’t save. Check the address starts with http:// or https://.'; });
                     });
-                    var test = el('button', 'raised emby-button', 'Test connection');
+                    var test = el('button', 'raised emby-button', 'Test');
                     test.type = 'button';
                     test.addEventListener('click', function () {
                         result.textContent = 'Testing…';
@@ -335,18 +424,17 @@
                             result.textContent = r.Message;
                         }, function () { result.textContent = 'Test failed to run.'; });
                     });
-                    var clear = el('button', 'raised emby-button', 'Remove');
+                    var clear = el('button', 'raised emby-button', 'Unlink');
                     clear.type = 'button';
                     clear.addEventListener('click', function () {
-                        if (!window.confirm('Remove the saved ' + (labels[s.Kind] || s.Kind) + ' settings?')) return;
+                        if (!window.confirm('Unlink ' + (labels[s.Kind] || s.Kind) + '? The server forgets its address and key.')) return;
                         json('DELETE', 'Lumara/Integrations/' + s.Kind).then(load);
                     });
                     actions.appendChild(save);
                     if (configured) { actions.appendChild(test); actions.appendChild(clear); }
                     row.appendChild(actions);
                     row.appendChild(result);
-                    host.appendChild(row);
-                });
+                    return box;
             }
 
             // Stored times are UTC; datetime-local inputs speak local time.
@@ -403,6 +491,8 @@
                     var mode = page.querySelector('#lumaraWebMode');
                     mode.value = cfg.WebMode || 'Off';
                     page.querySelector('#lumaraWebHint').textContent = hints[mode.value] || '';
+                    page.querySelector('#lumaraInApp').style.display = mode.value === 'Off' ? 'none' : '';
+                    page.querySelector('#lumaraOpen').href = ApiClient.getUrl('Lumara/Web/');
                     page.querySelector('#lumaraStockButton').checked = cfg.ShowStockButton !== false;
                     page.querySelector('#lumaraHousehold').checked = !!cfg.HouseholdNowPlaying;
                     page.querySelector('#lumaraDefaults').value = cfg.DefaultSettingsJson || '{}';
@@ -428,10 +518,8 @@
                 json('GET', 'Lumara/Requests/Users').then(function (rows) {
                     host.textContent = '';
                     rows.forEach(function (u) {
-                        var row = el('div', 'paperList');
-                        row.style.cssText = 'padding:.75em 1em;margin-bottom:.5em;';
+                        var row = el('div', 'lm-person');
                         var line = el('label');
-                        line.style.cssText = 'display:flex;gap:.75em;align-items:center;';
                         if (!u.Linked && !u.Disabled) {
                             var box = document.createElement('input');
                             box.type = 'checkbox';
@@ -441,7 +529,7 @@
                         }
                         line.appendChild(el('strong', '', u.Name));
                         var state = u.Linked
-                            ? (u.Permissions.length ? u.Permissions.join(', ') : 'No Seerr permissions') + (u.Requests ? ' \u00b7 ' + u.Requests + (u.Requests === 1 ? ' request' : ' requests') : '')
+                            ? (u.Permissions.length ? u.Permissions.join(', ') : 'No Seerr permissions') + (u.Requests ? ', ' + u.Requests + (u.Requests === 1 ? ' request' : ' requests') : '')
                             : (u.Disabled ? 'Disabled in Jellyfin' : 'No Seerr account');
                         line.appendChild(el('span', 'fieldDescription', state));
                         row.appendChild(line);
@@ -453,6 +541,30 @@
                 }, function () { host.textContent = 'Couldn\u2019t read Seerr\u2019s accounts. Test the Seerr connection above.'; });
             }
 
+            // The menu: one part at a time, arrow keys included.
+            var tabs = Array.prototype.slice.call(page.querySelectorAll('.lm-parts button'));
+            function show(name) {
+                tabs.forEach(function (b) {
+                    var on = b.getAttribute('data-part') === name;
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    // On a phone the tabs are one row that scrolls sideways.
+                    if (on) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 24;
+                    b.tabIndex = on ? 0 : -1;
+                });
+                Array.prototype.forEach.call(page.querySelectorAll('.lm-part'), function (p) { p.hidden = p.getAttribute('data-part') !== name; });
+            }
+            tabs.forEach(function (b, i) {
+                b.addEventListener('click', function () { show(b.getAttribute('data-part')); });
+                b.addEventListener('keydown', function (e) {
+                    var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+                    if (!step) return;
+                    e.preventDefault();
+                    var next = tabs[(i + step + tabs.length) % tabs.length];
+                    show(next.getAttribute('data-part'));
+                    next.focus();
+                });
+            });
+            show('web');
             page.addEventListener('pageshow', load);
             page.querySelector('#lumaraSaveRequests').addEventListener('click', function () {
                 var result = page.querySelector('#lumaraRequestsResult');
@@ -533,7 +645,7 @@
                 });
             }
             wireImage('Logo', 'Logo', 512);
-            wireImage('Banner', 'Banner', 2048);
+            wireImage('Banner', 'Background picture', 2048);
             page.querySelector('#lumaraSaveDefaults').addEventListener('click', function () {
                 var text = page.querySelector('#lumaraDefaults').value.trim() || '{}';
                 try { JSON.parse(text); } catch (e) { Dashboard.alert('That isn’t valid JSON.'); return; }

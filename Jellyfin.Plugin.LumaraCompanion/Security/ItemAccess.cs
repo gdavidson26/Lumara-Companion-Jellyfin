@@ -35,7 +35,30 @@ internal static class ItemAccess
             return null;
         }
 
-        var item = library.GetItemById(itemId);
+        var item = Find(library, itemId);
         return item is not null && item.IsVisibleStandalone(user) ? item : null;
+    }
+
+    /// <summary>The item, whoever asks: only for answers admins get.</summary>
+    /// <remarks>
+    /// Jellyfin 10.11 throws for a row whose type it doesn't know, such as its own
+    /// placeholder row or an item left behind by a removed plugin ("Cannot
+    /// deserialize unknown type"). Such a title can't be opened or played, so it
+    /// counts as not there.
+    /// </remarks>
+    /// <param name="library">Jellyfin's library.</param>
+    /// <param name="itemId">Item id.</param>
+    /// <returns>The item, or <c>null</c>.</returns>
+    public static BaseItem? Find(ILibraryManager library, Guid itemId)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        try
+        {
+            return library.GetItemById(itemId);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 }

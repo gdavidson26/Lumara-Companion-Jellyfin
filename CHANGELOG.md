@@ -5,6 +5,18 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.5.0 (2026-12-31)
+
+### Features
+
+- **Plugin settings in Lumara:** Lumara Web can show any plugin's settings page without leaving Lumara.
+- **Jellystat:** Link Jellystat and Lumara's Now playing screen shows viewing history for admins: who watches, what they watch, and how it plays. Viewers' addresses are never passed on.
+
+### Improvements
+
+- **Settings in Lumara:** Everything on the plugin's settings page can be set in Lumara too, under Server, from a TV as well.
+- **Settings page:** The plugin's page in Jellyfin's dashboard has a new look, in seven short parts instead of one long list.
+
 ## 1.4.3 (2026-12-31)
 
 ### Improvements

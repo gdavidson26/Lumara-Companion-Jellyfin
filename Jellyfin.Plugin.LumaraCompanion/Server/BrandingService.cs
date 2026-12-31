@@ -5,6 +5,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.LumaraCompanion.Configuration;
 
@@ -121,6 +122,34 @@ public sealed partial class BrandingService
     /// <param name="image">Which image.</param>
     /// <returns>The limit.</returns>
     public static int MaxBytes(BrandImage image) => image == BrandImage.Banner ? MaxBannerBytes : MaxLogoBytes;
+
+    /// <summary>The largest accepted JSON upload: the file as base64, and the words around it.</summary>
+    /// <param name="image">Which image.</param>
+    /// <returns>The limit, in bytes.</returns>
+    public static int MaxJsonBytes(BrandImage image) => ((MaxBytes(image) + 2) / 3 * 4) + 64;
+
+    /// <summary>
+    /// Takes the file out of <c>{ "Data": "&lt;base64&gt;" }</c>.
+    /// </summary>
+    /// <param name="json">The request body.</param>
+    /// <returns>The file, or nothing when the body isn't that shape (saving then refuses it).</returns>
+    public static byte[] FromJson(byte[] json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("Data", out var data)
+                && data.ValueKind == JsonValueKind.String
+                && data.TryGetBytesFromBase64(out var bytes)
+                ? bytes
+                : [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>
     /// Saves a new image, replacing any old one of the same kind.
