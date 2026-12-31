@@ -107,6 +107,8 @@ public sealed class ServiceClient
     /// <param name="jsonBody">JSON request body, or <c>null</c>.</param>
     /// <param name="cancellationToken">Cancellation.</param>
     /// <param name="headers">Extra headers (e.g. Seerr's X-Api-User).</param>
+    /// <param name="form">Form fields to send instead of a JSON body (Bazarr reads its posts that way).</param>
+    /// <param name="timeout">How long to wait, when the usual 10 seconds aren't enough.</param>
     /// <returns>The answer; never throws for network problems.</returns>
     public async Task<ServiceResponse> SendAsync(
         IntegrationKind kind,
@@ -114,7 +116,9 @@ public sealed class ServiceClient
         string path,
         string? jsonBody,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string>? headers = null)
+        IReadOnlyDictionary<string, string>? headers = null,
+        IReadOnlyDictionary<string, string>? form = null,
+        TimeSpan? timeout = null)
     {
         if (_http is null || !_integrations.IsConfigured(kind))
         {
@@ -122,12 +126,12 @@ public sealed class ServiceClient
         }
 
         var (url, key, user) = _integrations.RevealAll(kind);
-        var first = await SendOnce(kind, method, url ?? string.Empty, key!, user, path, jsonBody, headers, cancellationToken).ConfigureAwait(false);
+        var first = await SendOnce(kind, method, url ?? string.Empty, key!, user, path, jsonBody, headers, form, timeout ?? Timeout, cancellationToken).ConfigureAwait(false);
         if (kind == IntegrationKind.QBittorrent && first.Status == 403)
         {
             // The saved session expired: sign in again and retry once.
             QbSessions.TryRemove(QbSessionKey(url!, user!, _integrations.Revision), out _);
-            return await SendOnce(kind, method, url!, key!, user, path, jsonBody, headers, cancellationToken).ConfigureAwait(false);
+            return await SendOnce(kind, method, url!, key!, user, path, jsonBody, headers, form, timeout ?? Timeout, cancellationToken).ConfigureAwait(false);
         }
 
         return first;
@@ -229,6 +233,8 @@ public sealed class ServiceClient
         string path,
         string? jsonBody,
         IReadOnlyDictionary<string, string>? headers,
+        IReadOnlyDictionary<string, string>? form,
+        TimeSpan timeout,
         CancellationToken cancellationToken)
     {
         var target = path.StartsWith("http", StringComparison.Ordinal) ? path : url + path;
@@ -258,7 +264,7 @@ public sealed class ServiceClient
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(Timeout);
+            cts.CancelAfter(timeout);
             using var request = new HttpRequestMessage(method, target);
             if (KeyHeader(kind) is { } header)
             {
@@ -284,6 +290,10 @@ public sealed class ServiceClient
             if (jsonBody is not null)
             {
                 request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
+            }
+            else if (form is not null)
+            {
+                request.Content = new FormUrlEncodedContent(form);
             }
 
             request.Headers.TryAddWithoutValidation("Accept", "application/json");

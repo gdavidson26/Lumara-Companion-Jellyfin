@@ -200,6 +200,7 @@ Jellyfin session.
 | `GET Calendar?start=&end=` | signed in | Upcoming episodes, films and albums (up to 62 days) |
 | `GET Downloads` | signed in | All downloads (admins) or your requests' downloads |
 | `GET Arr/Item/{itemId}`, `POST Arr/Item/{itemId}/{Search,Subtitles}` | admin | Radarr/Sonarr/Bazarr info and searches for a title |
+| `GET Subtitles/{itemId}`, `GET/POST Subtitles/{itemId}/{resultId}` | accounts that may manage subtitles | Subtitle search and download through Bazarr |
 | `GET Arr/Health`, `GET Arr/Stats`, `POST Arr/TagSync` | admin | App health, Jellystat statistics, copy *arr tags now |
 | `GET Jellystat/NowPlaying`, `GET Jellystat/Overview?days=` | admin | Viewing history for the people watching now, and for the whole server |
 | `GET PluginPage`, `PluginPage.js`, `PluginPage.css` | anyone | The empty page Lumara Web opens a plugin's settings in (the settings themselves need an admin) |

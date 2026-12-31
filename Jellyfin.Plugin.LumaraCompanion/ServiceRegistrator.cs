@@ -17,7 +17,9 @@ using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Plugins;
+using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Globalization;
+using MediaBrowser.Model.IO;
 using MediaBrowser.Model.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -100,6 +102,13 @@ public class ServiceRegistrator : IPluginServiceRegistrator
             sp.GetRequiredService<LibraryIndex>(),
             sp.GetRequiredService<ImageSigner>()));
         serviceCollection.AddSingleton(sp => new ArrTools(sp.GetRequiredService<ServiceClient>()));
+        serviceCollection.AddSingleton(sp => new BazarrSubtitles(
+            sp.GetRequiredService<ServiceClient>(),
+            sp.GetRequiredService<ArrTools>(),
+            item => sp.GetRequiredService<IProviderManager>().QueueRefresh(
+                item.Id,
+                new MetadataRefreshOptions(new DirectoryService(sp.GetRequiredService<IFileSystem>())),
+                RefreshPriority.High)));
         serviceCollection.AddSingleton(sp => new Integrations.Jellystat.JellystatService(sp.GetRequiredService<ServiceClient>()));
         serviceCollection.AddSingleton(sp => new TagSync(
             sp.GetRequiredService<ServiceClient>(),

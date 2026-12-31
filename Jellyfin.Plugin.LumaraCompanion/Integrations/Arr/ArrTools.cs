@@ -350,7 +350,11 @@ public sealed class ArrTools
         }
     }
 
-    private async Task<JsonElement?> FindMovie(Movie movie, CancellationToken ct)
+    /// <summary>Radarr's entry for a film, matched by TMDB id.</summary>
+    /// <param name="movie">The film.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The entry, or <c>null</c>.</returns>
+    internal async Task<JsonElement?> FindMovie(Movie movie, CancellationToken ct)
     {
         var tmdb = movie.GetProviderId(MetadataProvider.Tmdb);
         if (string.IsNullOrEmpty(tmdb) || !tmdb.All(char.IsAsciiDigit))
@@ -364,7 +368,11 @@ public sealed class ArrTools
         return first.ValueKind == JsonValueKind.Object ? first.Clone() : null;
     }
 
-    private async Task<JsonElement?> FindSeries(Series series, CancellationToken ct)
+    /// <summary>Sonarr's entry for a show, matched by TVDB id, then TMDB id.</summary>
+    /// <param name="series">The show.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The entry, or <c>null</c>.</returns>
+    internal async Task<JsonElement?> FindSeries(Series series, CancellationToken ct)
     {
         var tvdb = series.GetProviderId(MetadataProvider.Tvdb);
         if (!string.IsNullOrEmpty(tvdb) && tvdb.All(char.IsAsciiDigit))
