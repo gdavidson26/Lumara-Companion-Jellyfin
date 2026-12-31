@@ -5,6 +5,12 @@ All notable changes to Lumara Companion for Jellyfin, newest first. Versions fol
 [GitHub Releases](https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases) is tagged
 `v<version>` and has one zip per Jellyfin version (`.12` for Jellyfin 12, `.11` for 10.11).
 
+## 1.5.2 (2026-12-31)
+
+### Fixes
+
+- **Subtitles:** Downloading a Bazarr subtitle you already have finishes in seconds. It used to end after a minute with a message that it couldn't be added.
+
 ## 1.5.1 (2026-12-31)
 
 ### Fixes

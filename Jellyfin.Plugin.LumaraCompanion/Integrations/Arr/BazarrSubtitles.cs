@@ -87,9 +87,12 @@ public static class BazarrProblem
 /// </para>
 /// <para>
 /// A download (<c>POST</c> to the same address, as form fields) only queues a job,
-/// and Bazarr doesn't say how it went. So the title's subtitle list is watched for
-/// a change, and then Jellyfin is told to look at the title again.
-/// Source: bazarr/api/providers/ and bazarr/subtitles/manual.py in
+/// and Bazarr doesn't say how it went. So the title's subtitle files and its history
+/// are watched, and then Jellyfin is told to look at the title again. The files alone
+/// aren't enough: downloading what's already there leaves them exactly as they were,
+/// while the history gets an entry for every download that worked.
+/// Source: bazarr/api/providers/, bazarr/api/movies/history.py,
+/// bazarr/api/episodes/history.py and bazarr/subtitles/manual.py in
 /// https://github.com/morpheus65535/bazarr (1.6.3).
 /// </para>
 /// </remarks>
@@ -109,6 +112,9 @@ public sealed class BazarrSubtitles : IDisposable
     private static readonly TimeSpan KeepFor = TimeSpan.FromMinutes(10);
 
     private const int Looks = 30;
+
+    // Bazarr's number for "downloaded by hand" in its history (history_log_movie(2, ...)).
+    private const long ByHand = 2;
 
     private readonly ServiceClient _client;
     private readonly ArrTools _arr;
@@ -408,6 +414,7 @@ public sealed class BazarrSubtitles : IDisposable
             return false;
         }
 
+        var downloads = await Downloads(target, hit.Shown.Provider).ConfigureAwait(false);
         var form = new Dictionary<string, string>(target.Ids)
         {
             ["hi"] = Word(hit.Shown.HearingImpaired),
@@ -425,7 +432,8 @@ public sealed class BazarrSubtitles : IDisposable
         for (var i = 0; i < Looks; i++)
         {
             await Task.Delay(_lookEvery).ConfigureAwait(false);
-            if (await Files(target).ConfigureAwait(false) is { } now && now != before)
+            if ((await Files(target).ConfigureAwait(false) is { } now && now != before)
+                || await Downloads(target, hit.Shown.Provider).ConfigureAwait(false) > downloads)
             {
                 _refresh(item);
                 return true;
@@ -455,6 +463,20 @@ public sealed class BazarrSubtitles : IDisposable
         return string.Join('\n', files);
     }
 
+    // How many files somebody had Bazarr download for the title from this provider.
+    // Null when Bazarr doesn't say: comparing with null is always false, so then
+    // only the files count.
+    private async Task<int?> Downloads(Target target, string provider)
+    {
+        using var doc = (await _client.SendAsync(IntegrationKind.Bazarr, HttpMethod.Get, target.HistoryPath, null, CancellationToken.None).ConfigureAwait(false)).Json();
+        if (doc is null || doc.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        return doc.RootElement.Arr("data").Count(d => d.Long("action") == ByHand && d.Str("provider") == provider);
+    }
+
     /// <summary>A title as Bazarr knows it: a film's Radarr id, or an episode's and its show's Sonarr ids.</summary>
     private sealed record Target(long Id, long? SeriesId)
     {
@@ -463,6 +485,8 @@ public sealed class BazarrSubtitles : IDisposable
         public string ProvidersPath => DownloadPath + (SeriesId is null ? "?radarrid=" : "?episodeid=") + Text(Id);
 
         public string FilesPath => (SeriesId is null ? "/api/movies?radarrid[]=" : "/api/episodes?episodeid[]=") + Text(Id);
+
+        public string HistoryPath => (SeriesId is null ? "/api/movies/history?radarrid=" : "/api/episodes/history?episodeid=") + Text(Id);
 
         // Profiles belong to the show, not the episode.
         public string TitlePath => SeriesId is { } series ? "/api/series?seriesid[]=" + Text(series) : FilesPath;

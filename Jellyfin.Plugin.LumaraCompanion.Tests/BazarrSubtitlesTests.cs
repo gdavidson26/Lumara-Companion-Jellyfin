@@ -180,6 +180,26 @@ public sealed class BazarrSubtitlesTests : IDisposable
         Assert.Empty(_refreshed);
     }
 
+    // The same subtitle again: its file stays as it was, only the history grows.
+    [Theory]
+    [InlineData(2, "opensubtitlescom", "done")]
+    [InlineData(1, "opensubtitlescom", "failed")]
+    [InlineData(2, "podnapisi", "failed")]
+    public async Task ADownloadThatChangesNoFileShowsInTheHistory(int action, string provider, string state)
+    {
+        const string History = "/api/movies/history?radarrid=7";
+        const string Earlier = """{"action":2,"provider":"opensubtitlescom"}""";
+        _apps.Answers["/api/movies?radarrid[]=7"] = (200, """{"data":[{"profileId":1,"subtitles":[{"path":"/films/Echo.en.srt","file_size":900}]}]}""");
+        _apps.Answers[History] = (200, $$"""{"data":[{{Earlier}}],"total":40}""");
+        _apps.OnPost = () => _apps.Answers[History] = (200, $$"""{"data":[{"action":{{action}},"provider":"{{provider}}"},{{Earlier}}],"total":41}""");
+        var service = Service();
+        var hit = (await service.SearchAsync(_movie, CancellationToken.None)).Items[0];
+
+        Assert.True(service.Start(_movie, hit.Id));
+        Assert.Equal(state, (await service.StateAsync(_movie, hit.Id, CancellationToken.None))?.State);
+        Assert.Equal(state == "done" ? 1 : 0, _refreshed.Count);
+    }
+
     [Fact]
     public async Task OnlyResultsOfThisTitleCanBeDownloaded()
     {

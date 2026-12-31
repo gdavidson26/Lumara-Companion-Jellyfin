@@ -9,6 +9,22 @@
     "owner": "Lumara",
     "versions": [
       {
+        "changelog": "### Fixes\n\n- **Subtitles:** Downloading a Bazarr subtitle you already have finishes in seconds. It used to end after a minute with a message that it couldn't be added.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.5.2",
+        "checksum": "8156ceaabf41c0e82f182fdd641f4aa7",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.5.2/lumara-companion_1.5.2.12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-31T18:31:32Z",
+        "version": "1.5.2.12"
+      },
+      {
+        "changelog": "### Fixes\n\n- **Subtitles:** Downloading a Bazarr subtitle you already have finishes in seconds. It used to end after a minute with a message that it couldn't be added.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.5.2",
+        "checksum": "de3f42fddd4abb6e1e5ec6e9a2f22a2d",
+        "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.5.2/lumara-companion_1.5.2.11.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-31T18:31:34Z",
+        "version": "1.5.2.11"
+      },
+      {
         "changelog": "### Fixes\n\n- **Subtitles:** \"Find subtitles\" in the player now searches through Bazarr when it's linked. Before, only Jellyfin's own subtitle plugins were asked, so with just Bazarr set up nothing was ever found.\n\nRelease notes: https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/tag/v1.5.1",
         "checksum": "e1c0e084bd2501e3a11f39c276db36e3",
         "sourceUrl": "https://github.com/gdavidson26/Lumara-Companion-Jellyfin/releases/download/v1.5.1/lumara-companion_1.5.1.12.zip",
